@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: game-service
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  port: ${GAME_SERVICE_PORT:8081}
+
+# Actuator runs on its own port so it is never exposed through the public API.
+management:
+  server:
+    port: ${GAME_MANAGEMENT_PORT:8082}
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true

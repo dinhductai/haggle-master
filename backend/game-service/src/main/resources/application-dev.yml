@@ -1,0 +1,13 @@
+# Local development against infra/docker-compose.dev.yml.
+# Credentials come from the environment (see infra/.env.example); nothing secret is stored here.
+spring:
+  datasource:
+    url: jdbc:postgresql://${GAME_DB_HOST:localhost}:${GAME_DB_PORT:5442}/${GAME_DB_NAME:game}
+    username: ${GAME_DB_USER}
+    password: ${GAME_DB_PASSWORD}
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    org.flywaydb: info
