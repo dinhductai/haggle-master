@@ -1,0 +1,18 @@
+# Java
+target/
+*.class
+.idea/
+*.iml
+# Node
+node_modules/
+dist/
+.vite/
+coverage/
+# Env & secrets
+.env
+infra/.env
+*.pem
+*.key
+# OS
+.DS_Store
+Thumbs.db
