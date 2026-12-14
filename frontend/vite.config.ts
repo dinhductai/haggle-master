@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   server: {
-    port: 5173,
+    port: 5180,
     strictPort: true,
     proxy: {
       // game-service in dev; the BFF takes this role from M3.
