@@ -1,0 +1,35 @@
+# Test fixture: one complaint per condition type.
+complaints:
+  - id: meat-not-fresh
+    appliesTo: [beef]
+    validWhen: { timeslot: [AFTERNOON] }
+    dropPercent: 4
+  - id: dusty-roadside
+    appliesTo: ["*"]
+    validWhen: { stallLocation: [STREET_SIDE] }
+    dropPercent: 3
+  - id: humid-slimy-meat
+    appliesTo: [beef, carp]
+    validWhen: { weather: [RAINY, HUMID] }
+    dropPercent: 3
+  - id: market-closing
+    appliesTo: ["*"]
+    validWhen: { timeslot: [AFTERNOON], clockAtLeast: "16:45" }
+    dropPercent: 4
+  - id: first-sale-luck
+    appliesTo: ["*"]
+    validWhen: { timeslot: [MORNING], clockBefore: "07:00" }
+    dropPercent: 3
+  - id: flies-everywhere
+    appliesTo: ["*"]
+    validWhen: { stallFlagsAny: [FLIES] }
+    dropPercent: 4
+  - id: cheaper-next-door
+    appliesTo: ["*"]
+    validWhen: { cheaperStallForSameItem: true }
+    dropPercent: 3
+  - id: rigged-scale
+    appliesTo: ["*"]
+    requiresSkill: SHARP_EYE
+    validWhen: { stallFlagsAny: [RIGGED_SCALE] }
+    dropPercent: 6

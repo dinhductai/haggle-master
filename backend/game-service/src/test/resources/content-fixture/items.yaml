@@ -1,0 +1,18 @@
+# Test fixture, not the real game content. Prices match docs/09-testing.md cases.
+items:
+  - id: beef
+    group: MEAT
+    basePrice: 125000
+    variance: 0.06
+  - id: carp
+    group: FISH
+    basePrice: 55000
+    variance: 0.08
+  - id: water-spinach
+    group: VEG
+    basePrice: 10000
+    variance: 0.15
+  - id: banana
+    group: FRUIT
+    basePrice: 30000
+    variance: 0.10
