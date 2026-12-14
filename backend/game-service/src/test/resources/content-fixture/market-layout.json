@@ -1,0 +1,45 @@
+{
+  "_comment": "Test fixture: two floors joined by stairs, three stalls.",
+  "size": { "width": 320, "height": 180 },
+  "walkSpeedPxPerMinute": 60,
+  "homeWalkMinutes": 10,
+  "floors": [
+    { "id": "ground", "feetY": 144, "xMin": 6, "xMax": 254 },
+    { "id": "upper", "feetY": 82, "xMin": 6, "xMax": 316 }
+  ],
+  "stairs": [
+    {
+      "id": "main-stairs",
+      "bottom": { "floor": "ground", "x": 252 },
+      "top": { "floor": "upper", "x": 312 },
+      "lengthPx": 90
+    }
+  ],
+  "entrance": { "floor": "ground", "x": 8 },
+  "stalls": [
+    {
+      "id": "ba-tu-beef",
+      "sellerId": "ba-tu",
+      "floor": "ground",
+      "xMin": 6, "xMax": 78, "standX": 42,
+      "location": "STREET_SIDE",
+      "items": ["beef", "water-spinach"]
+    },
+    {
+      "id": "ong-nam-meat",
+      "sellerId": "ong-nam",
+      "floor": "ground",
+      "xMin": 90, "xMax": 160, "standX": 125,
+      "location": "INDOOR",
+      "items": ["beef"]
+    },
+    {
+      "id": "co-hoa-fish",
+      "sellerId": "co-hoa",
+      "floor": "upper",
+      "xMin": 6, "xMax": 78, "standX": 42,
+      "location": "INDOOR",
+      "items": ["carp", "water-spinach"]
+    }
+  ]
+}
