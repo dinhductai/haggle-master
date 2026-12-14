@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  game-service:
+    name: game-service (mvnw verify)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend/game-service
+    steps:
+      # Actions are pinned to full commit SHAs; the comment names the release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/game-service/pom.xml
+
+      # Unit tests, Spring Modulith verify, Spotless check, and Testcontainers
+      # integration tests (the Ubuntu runner has Docker).
+      - name: Verify
+        run: ./mvnw -B -ntp verify
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: game-service-test-reports
+          path: |
+            backend/game-service/target/surefire-reports/
+            backend/game-service/target/failsafe-reports/
+          retention-days: 7
+
+  # A frontend job (npm ci, lint, test, build) is added with the frontend in M0 step 6.
