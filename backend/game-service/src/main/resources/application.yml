@@ -13,6 +13,13 @@ game:
     # Game content is kept outside this repository; set GAME_CONTENT_DIR to its folder.
     dir: ${GAME_CONTENT_DIR:}
 
+# OpenAPI and Swagger UI are switched on only in profile dev (application-dev.yml).
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 server:
   port: ${GAME_SERVICE_PORT:8081}
 

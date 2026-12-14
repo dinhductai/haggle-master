@@ -11,3 +11,9 @@ spring:
 logging:
   level:
     org.flywaydb: info
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

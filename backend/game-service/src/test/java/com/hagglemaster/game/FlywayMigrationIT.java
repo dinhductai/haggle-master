@@ -3,6 +3,7 @@ package com.hagglemaster.game;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
@@ -17,7 +18,10 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Starts the full context against a real PostgreSQL so Flyway migrations actually run. */
+/**
+ * Starts the full context (default profile) against a real PostgreSQL so Flyway migrations actually
+ * run.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -58,5 +62,14 @@ class FlywayMigrationIT {
         .perform(get("/api/health"))
         .andExpect(status().isOk())
         .andExpect(content().json("{\"status\":\"UP\"}", true));
+  }
+
+  @Test
+  void openApiIsOffOutsideDevProfile() throws Exception {
+    mockMvc
+        .perform(get("/v3/api-docs"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value("UNSUPPORTED_REQUEST"));
+    mockMvc.perform(get("/swagger-ui/index.html")).andExpect(status().isNotFound());
   }
 }
