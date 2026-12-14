@@ -1,0 +1,42 @@
+# Test fixture. Personality parameters match docs/03-domain-rules.md section 4.
+globals:
+  costFactor: 0.85
+  moodRange: 0.02
+  dignityPerSession: 2
+  reputationMarkup: 1.10
+  bannedPolicy: SWITCH_STALL
+  sweetTalkBonus: 1.25
+
+personalities:
+  BRASH:
+    askMarkup: 1.12
+    thresholdFactor: 0.97
+    complaintDropFactor: 0.7
+    concession: 0.35
+    acceptMargin: 0.02
+    patience: 2
+  KIND:
+    askMarkup: 1.06
+    thresholdFactor: 0.90
+    complaintDropFactor: 1.3
+    concession: 0.6
+    acceptMargin: 0.04
+    patience: 4
+  GRUMPY:
+    askMarkup: 1.10
+    thresholdFactor: 0.94
+    complaintDropFactor: 1.0
+    concession: 0.25
+    acceptMargin: 0.01
+    patience: 1
+
+sellers:
+  - id: ba-tu
+    personality: BRASH
+    flagChances: { FLIES: 0.6, RIGGED_SCALE: 0.15 }
+  - id: ong-nam
+    personality: GRUMPY
+    flagChances: { FLIES: 0.3 }
+  - id: co-hoa
+    personality: KIND
+    flagChances: { CLOUDY_FISH_EYES: 0.4 }

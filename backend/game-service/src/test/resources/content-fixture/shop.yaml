@@ -1,0 +1,11 @@
+# Test fixture: prices match docs/03-domain-rules.md section 8.
+items:
+  - id: SWEET_TALK
+    price: 30000
+    kind: SKILL
+  - id: SHARP_EYE
+    price: 40000
+    kind: SKILL
+  - id: CHIPS
+    price: 5000
+    kind: SNACK

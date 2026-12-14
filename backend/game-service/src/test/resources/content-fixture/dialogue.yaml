@@ -1,0 +1,19 @@
+# Test fixture: same keys as the real game, one or two lines each.
+lines:
+  seller.callout: { BRASH: 2, KIND: 2, GRUMPY: 2 }
+  seller.greet: { BRASH: 2, KIND: 2, GRUMPY: 2 }
+  seller.absurd: { BRASH: 2, KIND: 2, GRUMPY: 2 }
+  seller.counter: { BRASH: 2, KIND: 2, GRUMPY: 2 }
+  seller.final: { BRASH: 1, KIND: 1, GRUMPY: 1 }
+  seller.complaintValid: { BRASH: 2, KIND: 2, GRUMPY: 2 }
+  seller.complaintInvalid: { BRASH: 2, KIND: 2, GRUMPY: 2 }
+  seller.sold: { BRASH: 1, KIND: 1, GRUMPY: 1 }
+  seller.banned: { BRASH: 1, KIND: 1, GRUMPY: 1 }
+  judge.absurd: 1
+  judge.complaintInvalid: 1
+  judge.banned: 1
+  mom.task: 1
+  mom.praised: 2
+  mom.missingItem: 1
+  mom.overpaid: 1
+  mom.late: 1
