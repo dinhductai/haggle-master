@@ -19,6 +19,7 @@
 
     <properties>
         <java.version>21</java.version>
+        <springdoc.version>3.2.1</springdoc.version>
         <spring-modulith.version>2.2.0</spring-modulith.version>
         <spotless.version>3.12.0</spotless.version>
         <google-java-format.version>1.36.1</google-java-format.version>
@@ -69,6 +70,11 @@
             <!-- Reads the game content YAML files into immutable records. -->
             <groupId>tools.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-yaml</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
         </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
