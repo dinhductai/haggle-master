@@ -31,6 +31,6 @@ describe('t', () => {
     setLocale('en');
     expect(t('title.subtitle')).toBe('The Market Courtroom');
     setLocale('vi');
-    expect(t('title.subtitle')).toBe('Phiên Tòa Đi Chợ');
+    expect(t('title.subtitle')).toBe('Bậc Thầy Trả Giá');
   });
 });
