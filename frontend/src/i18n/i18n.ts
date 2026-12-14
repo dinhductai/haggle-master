@@ -17,7 +17,6 @@ export function setLocale(locale: Locale): void {
   current = locale;
   if (typeof document !== 'undefined') {
     document.documentElement.lang = locale;
-    document.title = messages[locale]['title.name'];
   }
 }
 
