@@ -1,0 +1,57 @@
+package com.hagglemaster.game.player.internal;
+
+import com.hagglemaster.game.player.PlayerKind;
+import com.hagglemaster.game.player.PlayerProfile;
+import com.hagglemaster.game.player.Players;
+import com.hagglemaster.game.shared.Money;
+import com.hagglemaster.game.shared.PlayerId;
+import com.hagglemaster.game.web.PlayerSubject;
+import java.util.Comparator;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+class PlayerService implements Players {
+
+  private final PlayerRegistration registration;
+  private final PlayerRepository players;
+  private final PlayerStatsRepository stats;
+
+  PlayerService(
+      PlayerRegistration registration, PlayerRepository players, PlayerStatsRepository stats) {
+    this.registration = registration;
+    this.players = players;
+    this.stats = stats;
+  }
+
+  @Override
+  public PlayerId register(PlayerSubject subject) {
+    return PlayerId.of(registration.findOrCreate(subject));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public PlayerProfile profile(PlayerId id) {
+    PlayerEntity player =
+        players
+            .findById(id.value())
+            .orElseThrow(() -> new IllegalStateException("Unknown player " + id));
+    PlayerStatsEntity stat =
+        stats
+            .findById(id.value())
+            .orElseThrow(() -> new IllegalStateException("No stats for player " + id));
+    boolean guest = player.kind() == PlayerKind.GUEST;
+    return new PlayerProfile(
+        id,
+        player.kind(),
+        guest ? null : player.displayName(),
+        guest ? PlayerProfile.guestTagOf(player.id()) : null,
+        Money.of(player.piggyBalance()),
+        player.skills().stream()
+            .sorted(Comparator.comparing(PlayerEntity.OwnedSkill::acquiredAt))
+            .map(PlayerEntity.OwnedSkill::skillId)
+            .toList(),
+        new PlayerProfile.Stats(
+            stat.daysPlayed(), stat.courtWins(), stat.punishments(), Money.of(stat.bestSavings())));
+  }
+}
