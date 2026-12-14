@@ -1,0 +1,4 @@
+# Loaded on top of the main application.yml in tests (classpath:/config/ wins).
+game:
+  content:
+    dir: src/test/resources/content-fixture
