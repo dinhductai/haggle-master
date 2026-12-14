@@ -13,12 +13,15 @@ import java.util.function.Function;
  */
 public final class GameContent {
 
+  private final List<Item> itemList;
   private final Map<String, Item> items;
   private final SellerCatalog sellerCatalog;
   private final Map<String, SellerCatalog.Seller> sellers;
+  private final List<Complaint> complaintList;
   private final Map<String, Complaint> complaints;
   private final Dialogue dialogue;
   private final Outcomes outcomes;
+  private final List<ShopItem> shopItemList;
   private final Map<String, ShopItem> shopItems;
   private final MarketLayout layout;
   private final Map<String, MarketLayout.Stall> stalls;
@@ -31,19 +34,23 @@ public final class GameContent {
       Outcomes outcomes,
       List<ShopItem> shopItems,
       MarketLayout layout) {
+    this.itemList = listOf(items);
     this.items = byId(items, Item::id);
     this.sellerCatalog = sellerCatalog;
     this.sellers = byId(sellerCatalog.sellers(), SellerCatalog.Seller::id);
+    this.complaintList = listOf(complaints);
     this.complaints = byId(complaints, Complaint::id);
     this.dialogue = dialogue;
     this.outcomes = outcomes;
+    this.shopItemList = listOf(shopItems);
     this.shopItems = byId(shopItems, ShopItem::id);
     this.layout = layout;
     this.stalls = byId(layout.stalls(), MarketLayout.Stall::id);
   }
 
+  /** In file order, as loaded (duplicates are rejected by validation). */
   public List<Item> items() {
-    return List.copyOf(items.values());
+    return itemList;
   }
 
   public Optional<Item> item(String id) {
@@ -67,7 +74,7 @@ public final class GameContent {
   }
 
   public List<Complaint> complaints() {
-    return List.copyOf(complaints.values());
+    return complaintList;
   }
 
   public Optional<Complaint> complaint(String id) {
@@ -83,7 +90,7 @@ public final class GameContent {
   }
 
   public List<ShopItem> shopItems() {
-    return List.copyOf(shopItems.values());
+    return shopItemList;
   }
 
   public Optional<ShopItem> shopItem(String id) {
@@ -96,6 +103,10 @@ public final class GameContent {
 
   public Optional<MarketLayout.Stall> stall(String id) {
     return Optional.ofNullable(stalls.get(id));
+  }
+
+  private static <T> List<T> listOf(List<T> values) {
+    return values == null ? List.of() : List.copyOf(values);
   }
 
   /** First occurrence wins; duplicates are reported by the validator before this is used. */
