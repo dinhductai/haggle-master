@@ -8,6 +8,7 @@ import { CourtScene } from './scenes/CourtScene';
 import { HomeScene } from './scenes/HomeScene';
 import { LanguageScene } from './scenes/LanguageScene';
 import { MarketScene } from './scenes/MarketScene';
+import { PiggyScene } from './scenes/PiggyScene';
 import { ResultScene } from './scenes/ResultScene';
 import { TitleScene } from './scenes/TitleScene';
 import { browserLocale, loadSettings, savedLocale } from './state/settings';
@@ -43,7 +44,16 @@ const game = new Phaser.Game({
     mode: Phaser.Scale.NONE,
     zoom: fitZoom(),
   },
-  scene: [BootScene, LanguageScene, TitleScene, HomeScene, MarketScene, CourtScene, ResultScene],
+  scene: [
+    BootScene,
+    LanguageScene,
+    TitleScene,
+    HomeScene,
+    MarketScene,
+    CourtScene,
+    ResultScene,
+    PiggyScene,
+  ],
 });
 
 app.game = game;

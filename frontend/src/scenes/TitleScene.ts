@@ -59,7 +59,11 @@ export class TitleScene extends Phaser.Scene {
           onClick: () => void this.play(),
         }),
         el('button', { className: 'wood', text: t('title.login'), attrs: soon }),
-        el('button', { className: 'wood', text: t('title.piggy'), attrs: soon }),
+        el('button', {
+          className: 'wood',
+          text: t('title.piggy'),
+          onClick: () => this.scene.start('PiggyScene', { from: 'TitleScene' }),
+        }),
         el('button', {
           className: 'wood',
           text: t('title.settings'),
