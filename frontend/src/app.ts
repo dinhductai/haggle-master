@@ -1,6 +1,8 @@
 import type Phaser from 'phaser';
 import { Api } from './api/api';
 import { devSubject } from './api/devSubject';
+import type { Sfx } from './audio/sfx';
+import type { MemeManifest } from './court/memes';
 import type { Settings } from './state/settings';
 import { Overlay } from './ui/overlay';
 
@@ -10,6 +12,8 @@ export interface App {
   overlay: Overlay;
   game: Phaser.Game;
   settings: Settings;
+  sfx: Sfx;
+  memes: MemeManifest;
 }
 
 export const app = {} as App;
