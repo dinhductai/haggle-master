@@ -1,0 +1,7 @@
+{
+  "items.beef.name": "Beef",
+  "items.beef.unit": "kg",
+  "dialogue.seller.callout.BRASH": ["Lovely {item}! {ask} a {unit}!", "Fresh {item}!"],
+  "dialogue.judge.absurd": ["You're full of {BEEP}!"],
+  "dialogue.mom.task": ["Take {budget} to the market, dinner at {deadline}."]
+}
