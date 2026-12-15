@@ -1,9 +1,13 @@
 import Phaser from 'phaser';
-import { app, createApi } from './app';
+import { app, applySound, createApi } from './app';
 import { integerScale } from './display/integerScale';
 import { setLocale } from './i18n/i18n';
 import { BootScene } from './scenes/BootScene';
+import { HomeScene } from './scenes/HomeScene';
+import { LanguageScene } from './scenes/LanguageScene';
+import { MarketScene } from './scenes/MarketScene';
 import { TitleScene } from './scenes/TitleScene';
+import { browserLocale, loadSettings, savedLocale } from './state/settings';
 import { Overlay } from './ui/overlay';
 
 /** Logical resolution of the pixel art; the canvas is scaled by whole numbers only. */
@@ -13,8 +17,9 @@ const GAME_HEIGHT = 180;
 const fitZoom = (): number =>
   integerScale(window.innerWidth, window.innerHeight, GAME_WIDTH, GAME_HEIGHT);
 
-// Language selection (LanguageScene + localStorage) arrives in F2-02; Vietnamese until then.
-setLocale('vi');
+// A saved language wins; on the first visit LanguageScene asks, preselecting the browser's.
+setLocale(savedLocale(localStorage) ?? browserLocale(navigator.languages));
+app.settings = loadSettings(localStorage);
 
 const stage = document.getElementById('stage');
 if (!stage) {
@@ -34,8 +39,11 @@ const game = new Phaser.Game({
     mode: Phaser.Scale.NONE,
     zoom: fitZoom(),
   },
-  scene: [BootScene, TitleScene],
+  scene: [BootScene, LanguageScene, TitleScene, HomeScene, MarketScene],
 });
+
+app.game = game;
+applySound(app.settings);
 
 const applyZoom = (): void => {
   const zoom = fitZoom();
