@@ -94,7 +94,7 @@ class DayStore {
     return snapshot(day);
   }
 
-  private DaySnapshot snapshot(DayEntity day) {
+  DaySnapshot snapshot(DayEntity day) {
     Map<String, List<StallOfferEntity>> offersByStall =
         offers.findByKeyDayId(day.id()).stream()
             .collect(Collectors.groupingBy(StallOfferEntity::stallId));
