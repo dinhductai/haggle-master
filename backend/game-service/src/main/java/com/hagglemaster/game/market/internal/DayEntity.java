@@ -28,6 +28,8 @@ class DayEntity {
     FINISHED
   }
 
+  private static final int LAST_MINUTE = 23 * 60 + 59;
+
   @Id private UUID id;
 
   @Column(name = "player_id", nullable = false, updatable = false)
@@ -161,6 +163,33 @@ class DayEntity {
 
   List<ShoppingItem> shoppingItems() {
     return List.copyOf(shoppingItems);
+  }
+
+  /** The clock stops at 23:59; the deadline guard ends the day long before. */
+  void advanceClock(int minutes) {
+    clock = Math.min(clock + minutes, LAST_MINUTE);
+  }
+
+  void moveTo(String position) {
+    this.position = position;
+  }
+
+  void recordPurchase(String itemId, String stallId, long price) {
+    for (int i = 0; i < shoppingItems.size(); i++) {
+      ShoppingItem item = shoppingItems.get(i);
+      if (item.itemId().equals(itemId)) {
+        if (item.pricePaid() != null) {
+          throw new IllegalStateException("Item already bought: " + itemId);
+        }
+        if (cashSpent + price > budget) {
+          throw new IllegalStateException("Purchase exceeds the budget");
+        }
+        shoppingItems.set(i, new ShoppingItem(itemId, stallId, price));
+        cashSpent += price;
+        return;
+      }
+    }
+    throw new IllegalStateException("Item not on the list: " + itemId);
   }
 
   /** {@code purchasedStallId} and {@code pricePaid} are both null until the item is bought. */

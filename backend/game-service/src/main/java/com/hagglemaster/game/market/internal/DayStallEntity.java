@@ -85,6 +85,10 @@ class DayStallEntity {
     return banned;
   }
 
+  void ban() {
+    banned = true;
+  }
+
   @Embeddable
   record Key(@Column(name = "day_id") UUID dayId, @Column(name = "stall_id") String stallId)
       implements Serializable {}
