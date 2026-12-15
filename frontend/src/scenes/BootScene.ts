@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
-import { ApiError } from '../api/api';
 import { app } from '../app';
 import { artFiles, loadArtManifest, type ArtManifest } from '../art/art';
-import { loadGameText, t, type MessageKey } from '../i18n/i18n';
+import { loadGameText, t } from '../i18n/i18n';
 import { loadLayout } from '../state/layout';
+import { savedLocale } from '../state/settings';
 import { state } from '../state/store';
 import { el } from '../ui/dom';
+import { errorText } from '../ui/errors';
 
 /** Loads game text, the market map, the art and the player, then hands over to the title screen. */
 export class BootScene extends Phaser.Scene {
@@ -31,7 +32,7 @@ export class BootScene extends Phaser.Scene {
       state.art = art;
       state.player = player;
       app.overlay.clear();
-      this.scene.start('TitleScene');
+      this.scene.start(savedLocale(localStorage) ? 'TitleScene' : 'LanguageScene');
     } catch (error) {
       this.showFailure(error);
     }
@@ -58,12 +59,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   private showFailure(error: unknown): void {
-    const reason =
-      error instanceof ApiError
-        ? t(`error.${error.code}` as MessageKey)
-        : error instanceof Error
-          ? error.message
-          : String(error);
+    const reason = errorText(error);
     app.overlay.show(
       el('div', { className: 'centered paper', style: { padding: '24px', width: '760px' } }, [
         el('p', { text: t('boot.failed', { reason }) }),
