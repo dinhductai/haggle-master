@@ -183,12 +183,15 @@ export class CourtScene extends Phaser.Scene {
             : await app.api.complain(before.sessionId, kind.complaint);
       this.show(result, before, amount, typeof kind === 'object' ? kind.complaint : null);
     } catch (error) {
+      if (error instanceof ApiError && error.code === 'DEADLINE_PASSED') {
+        // Mom is calling: the market refreshes the day and shows the deadline dialog.
+        this.backToMarket();
+        return;
+      }
       this.toast = errorText(error);
-      if (error instanceof ApiError && error.code === 'DEADLINE_PASSED') this.mode = 'banned';
-    } finally {
-      this.busy = false;
-      this.redraw();
     }
+    this.busy = false;
+    this.redraw();
   }
 
   private show(

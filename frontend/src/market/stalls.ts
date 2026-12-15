@@ -38,6 +38,7 @@ export function tickerParts(day: DayView, stallSign: (stall: Stall) => string): 
   return parts;
 }
 
+/** The server refuses every market action once the clock reaches the deadline (03-domain-rules). */
 export function deadlinePassed(day: Pick<DayView, 'clock' | 'deadline'>): boolean {
-  return day.clock > day.deadline;
+  return day.clock >= day.deadline;
 }

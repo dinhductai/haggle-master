@@ -60,7 +60,7 @@ describe('market stalls', () => {
   });
 
   it('is late only after the deadline', () => {
-    expect(deadlinePassed({ clock: 1110, deadline: 1110 })).toBe(false);
-    expect(deadlinePassed({ clock: 1111, deadline: 1110 })).toBe(true);
+    expect(deadlinePassed({ clock: 1109, deadline: 1110 })).toBe(false);
+    expect(deadlinePassed({ clock: 1110, deadline: 1110 })).toBe(true);
   });
 });
