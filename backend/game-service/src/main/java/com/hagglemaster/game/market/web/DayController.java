@@ -1,6 +1,5 @@
 package com.hagglemaster.game.market.web;
 
-import com.hagglemaster.game.content.GameContent;
 import com.hagglemaster.game.market.DaySnapshot;
 import com.hagglemaster.game.market.MarketDays;
 import com.hagglemaster.game.shared.ErrorCode;
@@ -21,9 +20,9 @@ class DayController {
   private final MarketDays days;
   private final DayViews views;
 
-  DayController(MarketDays days, GameContent content) {
+  DayController(MarketDays days, DayViews views) {
     this.days = days;
-    this.views = new DayViews(content);
+    this.views = views;
   }
 
   /** 201 with a new day, or 200 with the day already in progress. */
