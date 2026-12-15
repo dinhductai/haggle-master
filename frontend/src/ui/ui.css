@@ -82,3 +82,297 @@
   transform: translate(-50%, -50%);
   text-align: center;
 }
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(42, 29, 24, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings {
+  width: 560px;
+  box-sizing: border-box;
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 30px;
+}
+
+.settings h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--red);
+}
+
+.settings-label {
+  color: var(--wood-mid);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.settings-row button {
+  flex: 1;
+  height: 52px;
+  font-size: 28px;
+}
+
+.settings-row .wood {
+  color: var(--paper);
+}
+
+.settings input[type='checkbox'] {
+  width: 28px;
+  height: 28px;
+  accent-color: var(--red);
+}
+
+.settings input[type='range'] {
+  flex: 1;
+  accent-color: var(--red);
+}
+
+.settings > button {
+  align-self: flex-end;
+  padding: 0 24px;
+  height: 52px;
+}
+
+.language {
+  width: 520px;
+  box-sizing: border-box;
+  padding: 28px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.language h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+  font-weight: 400;
+  color: var(--sign);
+}
+
+.language button {
+  height: 64px;
+  font-size: 34px;
+}
+
+.language .wood {
+  color: var(--paper);
+}
+
+.title-board {
+  position: absolute;
+  left: 290px;
+  top: 56px;
+  width: 700px;
+  box-sizing: border-box;
+  padding: 26px 32px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.title-subtitle {
+  font-size: 30px;
+  color: var(--sign);
+  letter-spacing: 4px;
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+.title-name {
+  margin: 0;
+  font-weight: 400;
+  font-size: 64px;
+  line-height: 1;
+  color: #ff5a3c;
+  text-shadow:
+    5px 5px 0 var(--ink),
+    -2px -2px 0 var(--sign-light);
+}
+
+.title-board p {
+  margin: 6px 0 0;
+  font-size: 30px;
+  text-align: center;
+}
+
+.title-menu {
+  position: absolute;
+  left: 440px;
+  top: 340px;
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.title-menu button {
+  height: 58px;
+  font-size: 32px;
+}
+
+.title-menu .wood {
+  color: var(--paper);
+}
+
+#ui .title-menu .title-play {
+  height: 72px;
+  font-family: var(--font-title);
+}
+
+.toast {
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 26px;
+}
+
+.speech {
+  position: absolute;
+  left: 110px;
+  top: 360px;
+  padding: 8px 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  font-size: 26px;
+}
+
+.title-hint {
+  position: absolute;
+  right: 32px;
+  bottom: 20px;
+  font-size: 24px;
+  color: #c9a46a;
+}
+
+.hud {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 64px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hud .plate {
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  font-size: 30px;
+}
+
+.hud .hud-day {
+  font-size: 18px;
+}
+
+.hud-gap {
+  flex: 1;
+}
+
+.mom-list {
+  position: absolute;
+  right: 24px;
+  top: 84px;
+  width: 300px;
+  box-sizing: border-box;
+  padding: 14px 18px;
+  transform: rotate(1.5deg);
+}
+
+.mom-list-title {
+  display: block;
+  font-size: 18px;
+  color: #a8282e;
+}
+
+.mom-list ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.mom-list li::before {
+  content: '\25A1  ';
+}
+
+.mom-list-time {
+  display: block;
+  margin-top: 8px;
+  font-size: 22px;
+  color: var(--wood-mid);
+}
+
+.money-tag {
+  position: absolute;
+  left: 770px;
+  top: 432px;
+  padding: 4px 10px;
+  background: var(--ink);
+  color: var(--sign);
+  font-size: 24px;
+}
+
+.dialogue {
+  position: absolute;
+  left: 24px;
+  top: 572px;
+  width: 1232px;
+  height: 132px;
+  box-sizing: border-box;
+  padding: 22px 28px 14px;
+  display: flex;
+  gap: 32px;
+}
+
+.dialogue-name {
+  position: absolute;
+  left: 24px;
+  top: -22px;
+  height: 38px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+.dialogue p {
+  flex: 1;
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+.dialogue-choices {
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dialogue-choices button {
+  height: 44px;
+  padding: 0 14px;
+  text-align: left;
+  font-size: 28px;
+}

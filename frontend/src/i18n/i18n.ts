@@ -1,7 +1,7 @@
 import type { LineRef } from '../api/types';
 import en from './en.json';
 import { formatMoney } from './format';
-import { gameString, gameTextUrl, resolveLine, type GameText } from './gameText';
+import { gameString, gameTextUrl, lineCount, resolveLine, type GameText } from './gameText';
 import vi from './vi.json';
 
 /**
@@ -75,6 +75,15 @@ export function g(key: string): string {
 /** The text of a dialogue line the server picked. */
 export function line(ref: LineRef): string {
   return resolveLine(gameTexts[current], ref, current);
+}
+
+/**
+ * A dialogue line the client picks itself (the mom's task): variant `seed` modulo the number of
+ * variants, so the same day always shows the same line.
+ */
+export function pickLine(dialogue: string, seed: number, params: LineRef['params'] = {}): LineRef {
+  const count = Math.max(1, lineCount(gameTexts[current], dialogue));
+  return { key: `${dialogue}.${((seed % count) + count) % count}`, params };
 }
 
 /** A price as shown on labels, in the current language. */

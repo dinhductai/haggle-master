@@ -28,6 +28,12 @@ export function gameString(text: GameText, key: string): string {
  * `dialogue.seller.counter.BRASH`. Money and clock parameters are formatted, `item` becomes the
  * item's name and also fills `{unit}`, and `{BEEP}` becomes {@link BEEP}.
  */
+/** How many variants a dialogue has, such as 2 for `mom.task`; 0 when it is missing. */
+export function lineCount(text: GameText, dialogue: string): number {
+  const lines = text[`dialogue.${dialogue}`];
+  return Array.isArray(lines) ? lines.length : 0;
+}
+
 export function resolveLine(text: GameText, ref: LineRef, locale: Locale): string {
   const dot = ref.key.lastIndexOf('.');
   const base = `dialogue.${ref.key.slice(0, dot)}`;
