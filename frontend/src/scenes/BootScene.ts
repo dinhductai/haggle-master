@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { app } from '../app';
 import { artFiles, loadArtManifest, type ArtManifest } from '../art/art';
+import { loadMemeManifest, MEME_KEYS, type MemeManifest } from '../court/memes';
 import { loadGameText, t } from '../i18n/i18n';
 import { loadLayout } from '../state/layout';
 import { savedLocale } from '../state/settings';
@@ -21,13 +22,15 @@ export class BootScene extends Phaser.Scene {
   private async loadAll(): Promise<void> {
     app.overlay.show(el('div', { className: 'centered', text: t('boot.loading') }));
     try {
-      const [, layout, art, player] = await Promise.all([
+      const [, layout, art, memes, player] = await Promise.all([
         loadGameText(fetch.bind(window)),
         loadLayout(fetch.bind(window)),
         loadArtManifest(fetch.bind(window)),
+        loadMemeManifest(fetch.bind(window)),
         app.api.me(),
       ]);
-      await this.loadTextures(art);
+      await this.loadTextures(art, memes);
+      app.memes = memes;
       state.layout = layout;
       state.art = art;
       state.player = player;
@@ -38,8 +41,13 @@ export class BootScene extends Phaser.Scene {
     }
   }
 
-  private loadTextures(manifest: ArtManifest): Promise<void> {
+  private loadTextures(manifest: ArtManifest, memes: MemeManifest): Promise<void> {
     const files = artFiles(manifest);
+    this.load.image(MEME_KEYS.laughImage, memes.laughImage);
+    for (const key of ['laughSound', 'judgeSlam', 'beep'] as const) {
+      const url = memes[key];
+      if (url) this.load.audio(MEME_KEYS[key], url);
+    }
     files.images.forEach(({ key, url }) => this.load.image(key, url));
     files.sheets.forEach(({ key, url, frameWidth, frameHeight }) =>
       this.load.spritesheet(key, url, { frameWidth, frameHeight }),

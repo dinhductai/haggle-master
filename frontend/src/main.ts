@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { app, applySound, createApi } from './app';
+import { Sfx } from './audio/sfx';
 import { integerScale } from './display/integerScale';
 import { setLocale } from './i18n/i18n';
 import { BootScene } from './scenes/BootScene';
@@ -22,6 +23,7 @@ const fitZoom = (): number =>
 // A saved language wins; on the first visit LanguageScene asks, preselecting the browser's.
 setLocale(savedLocale(localStorage) ?? browserLocale(navigator.languages));
 app.settings = loadSettings(localStorage);
+app.sfx = new Sfx(() => app.settings);
 
 const stage = document.getElementById('stage');
 if (!stage) {
