@@ -13,7 +13,9 @@ import { state } from '../state/store';
 import { el } from '../ui/dom';
 import { errorText } from '../ui/errors';
 import { fitFontSize } from '../ui/fit';
+import { settingsButton } from '../ui/marketHud';
 import { showScreen } from '../ui/screen';
+import { settingsPanel } from '../ui/settingsPanel';
 
 /** Dignity a session starts with (docs/03-domain-rules.md section 4). */
 const MAX_DIGNITY = 2;
@@ -41,6 +43,7 @@ export class CourtScene extends Phaser.Scene {
   private heartLost = false;
   private objection = false;
   private busy = false;
+  private settingsOpen = false;
   /** Price actually paid, from the purchase; the ask stays where it was when an offer is taken. */
   private paid: number | null = null;
   private toast: string | null = null;
@@ -74,6 +77,7 @@ export class CourtScene extends Phaser.Scene {
     this.heartLost = false;
     this.objection = false;
     this.busy = false;
+    this.settingsOpen = false;
     this.paid = null;
     this.toast = null;
 
@@ -141,7 +145,7 @@ export class CourtScene extends Phaser.Scene {
   private bindKeys(): void {
     const keyboard = this.input.keyboard!;
     keyboard.on('keydown', (event: KeyboardEvent) => {
-      if (this.mode !== 'normal' || this.busy) return;
+      if (this.mode !== 'normal' || this.busy || this.settingsOpen) return;
       if (event.target instanceof HTMLInputElement) {
         // Typing an amount: arrows move the caret, Enter offers what is typed.
         if (event.key !== 'Enter') return;
@@ -313,6 +317,14 @@ export class CourtScene extends Phaser.Scene {
       elements.push(this.bannedDialog(session));
     }
     if (this.toast) elements.push(el('div', { className: 'paper market-toast', text: this.toast }));
+    if (this.settingsOpen) {
+      elements.push(
+        settingsPanel(() => {
+          this.settingsOpen = false;
+          this.redraw();
+        }),
+      );
+    }
     return elements;
   }
 
@@ -346,6 +358,10 @@ export class CourtScene extends Phaser.Scene {
         el('div', {
           className: 'plate',
           text: t('court.ask', { amount: money(session.currentAsk) }),
+        }),
+        settingsButton(() => {
+          this.settingsOpen = true;
+          this.redraw();
         }),
       ]),
     ];
