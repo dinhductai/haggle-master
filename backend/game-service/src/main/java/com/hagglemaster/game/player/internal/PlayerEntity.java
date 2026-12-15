@@ -71,6 +71,13 @@ class PlayerEntity {
     return piggyBalance;
   }
 
+  void deposit(long vnd) {
+    if (vnd < 0) {
+      throw new IllegalArgumentException("Deposit must not be negative: " + vnd);
+    }
+    piggyBalance += vnd;
+  }
+
   Set<OwnedSkill> skills() {
     return Set.copyOf(skills);
   }

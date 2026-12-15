@@ -32,6 +32,15 @@ class PlayerStatsEntity {
 
   protected PlayerStatsEntity() {}
 
+  void recordDay(boolean punished, long savings, int wins) {
+    daysPlayed++;
+    courtWins += wins;
+    if (punished) {
+      punishments++;
+    }
+    bestSavings = Math.max(bestSavings, savings);
+  }
+
   int daysPlayed() {
     return daysPlayed;
   }

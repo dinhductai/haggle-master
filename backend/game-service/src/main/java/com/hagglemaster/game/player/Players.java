@@ -1,5 +1,6 @@
 package com.hagglemaster.game.player;
 
+import com.hagglemaster.game.shared.Money;
 import com.hagglemaster.game.shared.PlayerId;
 import com.hagglemaster.game.web.PlayerSubject;
 
@@ -13,4 +14,17 @@ public interface Players {
   PlayerId register(PlayerSubject subject);
 
   PlayerProfile profile(PlayerId id);
+
+  /**
+   * Adds a finished day to the player's stats and savings to the piggy bank, inside the caller's
+   * transaction.
+   *
+   * @return the piggy balance afterwards
+   */
+  Money recordDay(PlayerId id, DayRecord day);
+
+  /**
+   * @param courtWins items bought below the market price that day
+   */
+  record DayRecord(boolean punished, Money savings, int courtWins) {}
 }

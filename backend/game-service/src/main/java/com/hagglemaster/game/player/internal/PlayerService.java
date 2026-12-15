@@ -30,6 +30,23 @@ class PlayerService implements Players {
   }
 
   @Override
+  @Transactional
+  public Money recordDay(PlayerId id, DayRecord day) {
+    PlayerEntity player =
+        players
+            .findById(id.value())
+            .orElseThrow(() -> new IllegalStateException("Unknown player " + id));
+    PlayerStatsEntity stat =
+        stats
+            .findById(id.value())
+            .orElseThrow(() -> new IllegalStateException("No stats for player " + id));
+    player.deposit(day.savings().vnd());
+    stat.recordDay(day.punished(), day.savings().vnd(), day.courtWins());
+    players.saveAndFlush(player);
+    return Money.of(player.piggyBalance());
+  }
+
+  @Override
   @Transactional(readOnly = true)
   public PlayerProfile profile(PlayerId id) {
     PlayerEntity player =
