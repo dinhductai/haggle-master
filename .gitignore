@@ -16,3 +16,5 @@ infra/.env
 # OS
 .DS_Store
 Thumbs.db
+# Local overrides (frontend/.env.local)
+*.local
