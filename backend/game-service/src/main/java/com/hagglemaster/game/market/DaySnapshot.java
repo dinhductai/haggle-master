@@ -5,7 +5,10 @@ import com.hagglemaster.game.content.StallFlag;
 import com.hagglemaster.game.content.StallLocation;
 import com.hagglemaster.game.content.Timeslot;
 import com.hagglemaster.game.content.Weather;
+import com.hagglemaster.game.market.domain.Deadline;
+import com.hagglemaster.game.shared.ErrorCode;
 import com.hagglemaster.game.shared.GameClock;
+import com.hagglemaster.game.shared.GameException;
 import com.hagglemaster.game.shared.Money;
 import com.hagglemaster.game.shared.PlayerId;
 import java.math.BigDecimal;
@@ -47,6 +50,17 @@ public record DaySnapshot(
 
   public Money cashLeft() {
     return budget.minus(cashSpent);
+  }
+
+  /**
+   * Market actions need a day still in progress and before mom's deadline: a finished day is {@code
+   * DAY_NOT_FOUND}, the deadline minute and after {@code DEADLINE_PASSED}.
+   */
+  public void requireShopping() {
+    if (status != Status.SHOPPING) {
+      throw new GameException(ErrorCode.DAY_NOT_FOUND, "Day " + dayId + " is finished");
+    }
+    Deadline.requireBefore(clock, deadline);
   }
 
   /** {@code purchasedStallId} and {@code pricePaid} are null until bought. */
