@@ -1,4 +1,5 @@
 import type { CourtSessionView, DayResultView, DayView, PlayerView } from '../api/types';
+import type { ArtManifest } from '../art/art';
 import type { MarketLayout } from './layout';
 
 /**
@@ -8,6 +9,7 @@ import type { MarketLayout } from './layout';
 export interface GameState {
   player: PlayerView | null;
   layout: MarketLayout | null;
+  art: ArtManifest | null;
   day: DayView | null;
   session: CourtSessionView | null;
   result: DayResultView | null;
@@ -16,6 +18,7 @@ export interface GameState {
 export const state: GameState = {
   player: null,
   layout: null,
+  art: null,
   day: null,
   session: null,
   result: null,
