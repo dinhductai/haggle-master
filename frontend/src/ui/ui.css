@@ -1,0 +1,84 @@
+/*
+ * Interface layer over the canvas (docs/06-frontend.md section 4). Laid out on a 1280x720 board,
+ * the size of docs mockups, and scaled with the canvas by zoom/4, so mockup sizes copy over.
+ */
+:root {
+  --ink: #2a1d18;
+  --wood: #5a3a22;
+  --wood-light: #c98a4b;
+  --wood-mid: #7a4a26;
+  --sign: #f6d35a;
+  --sign-dark: #d8a020;
+  --sign-light: #fff0a0;
+  --paper: #fbf3dc;
+  --paper-edge: #e8d6a8;
+  --red: #d6302a;
+  --font-text: 'VT323', 'Be Vietnam Pro', monospace;
+  --font-title: 'Bungee', 'Be Vietnam Pro', sans-serif;
+}
+
+#ui {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 720px;
+  transform-origin: 0 0;
+  pointer-events: none;
+  font-family: var(--font-text);
+  font-size: 25px;
+  color: var(--paper);
+}
+
+#ui > * {
+  pointer-events: auto;
+}
+
+.wood {
+  background: var(--wood);
+  border: 4px solid var(--ink);
+  box-shadow:
+    inset 0 0 0 3px var(--wood-light),
+    inset 0 0 0 6px var(--wood-mid);
+}
+
+.plate {
+  background: var(--sign);
+  border: 4px solid var(--ink);
+  box-shadow:
+    inset 0 -5px 0 var(--sign-dark),
+    inset 0 3px 0 var(--sign-light);
+  color: var(--ink);
+}
+
+.paper {
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  box-shadow: inset 0 0 0 4px var(--paper-edge);
+  color: var(--ink);
+}
+
+.title {
+  font-family: var(--font-title);
+}
+
+#ui button {
+  min-width: 44px;
+  min-height: 44px;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+#ui button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.centered {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
