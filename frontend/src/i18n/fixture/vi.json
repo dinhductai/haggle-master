@@ -1,0 +1,7 @@
+{
+  "items.beef.name": "Thịt bò",
+  "items.beef.unit": "ký",
+  "dialogue.seller.callout.BRASH": ["{item} ngon đây! {ask} một {unit}!", "{item} tươi rói!"],
+  "dialogue.judge.absurd": ["Mày xàm {BEEP} quá m ơi!"],
+  "dialogue.mom.task": ["Cầm {budget} ra chợ, {deadline} mẹ nấu cơm."]
+}
