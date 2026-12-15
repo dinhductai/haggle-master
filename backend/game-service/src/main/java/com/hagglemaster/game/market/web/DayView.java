@@ -7,7 +7,7 @@ import java.util.List;
  * {@code DayView} of docs/04-api.md. Built only from public facts: asking prices, never threshold
  * or cost.
  */
-record DayView(
+public record DayView(
     String dayId,
     int number,
     String status,
@@ -21,11 +21,11 @@ record DayView(
     List<ShoppingItemView> shoppingList,
     List<StallView> stalls) {
 
-  record ShoppingItemView(String itemId, PurchaseView purchase) {}
+  public record ShoppingItemView(String itemId, PurchaseView purchase) {}
 
-  record PurchaseView(String stallId, long pricePaid) {}
+  public record PurchaseView(String stallId, long pricePaid) {}
 
-  record StallView(
+  public record StallView(
       String stallId,
       String sellerId,
       String location,
@@ -34,6 +34,6 @@ record DayView(
       List<StallItemView> items,
       LineRef callout) {}
 
-  /** {@code sessionStatus} is filled in once the courtroom exists (F1-09). */
-  record StallItemView(String itemId, long askPrice, String sessionStatus) {}
+  /** {@code sessionStatus}: null until the player enters the stall for this item. */
+  public record StallItemView(String itemId, long askPrice, String sessionStatus) {}
 }

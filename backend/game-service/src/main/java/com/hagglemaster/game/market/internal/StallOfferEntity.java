@@ -7,6 +7,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.UUID;
 
 /**
@@ -78,6 +79,10 @@ class StallOfferEntity {
 
   BigDecimal reputationMarkup() {
     return reputationMarkup;
+  }
+
+  void applyReputationMarkup(BigDecimal markup) {
+    reputationMarkup = markup.setScale(2, RoundingMode.HALF_UP);
   }
 
   @Embeddable
