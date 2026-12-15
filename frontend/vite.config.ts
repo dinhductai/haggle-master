@@ -1,6 +1,6 @@
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { externalDirs } from './build/externalDirs';
+import { externalDirs } from './build/externalDirs.ts';
 
 export default defineConfig(({ mode }) => {
   // Reads frontend/.env.local as well as the shell, without the VITE_ prefix filter.

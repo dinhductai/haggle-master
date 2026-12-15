@@ -26,6 +26,7 @@ export class BootScene extends Phaser.Scene {
       ]);
       state.layout = layout;
       state.player = player;
+      app.overlay.clear();
       this.scene.start('TitleScene');
     } catch (error) {
       this.showFailure(error);
