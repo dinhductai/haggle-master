@@ -32,6 +32,10 @@ class PlayerStatsEntity {
 
   protected PlayerStatsEntity() {}
 
+  void snackBought() {
+    snacksBought++;
+  }
+
   void recordDay(boolean punished, long savings, int wins) {
     daysPlayed++;
     courtWins += wins;

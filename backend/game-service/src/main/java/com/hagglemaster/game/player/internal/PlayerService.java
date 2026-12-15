@@ -6,6 +6,7 @@ import com.hagglemaster.game.player.Players;
 import com.hagglemaster.game.shared.Money;
 import com.hagglemaster.game.shared.PlayerId;
 import com.hagglemaster.game.web.PlayerSubject;
+import java.time.Clock;
 import java.util.Comparator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,11 +18,17 @@ class PlayerService implements Players {
   private final PlayerRepository players;
   private final PlayerStatsRepository stats;
 
+  private final Clock clock;
+
   PlayerService(
-      PlayerRegistration registration, PlayerRepository players, PlayerStatsRepository stats) {
+      PlayerRegistration registration,
+      PlayerRepository players,
+      PlayerStatsRepository stats,
+      Clock clock) {
     this.registration = registration;
     this.players = players;
     this.stats = stats;
+    this.clock = clock;
   }
 
   @Override
@@ -44,6 +51,26 @@ class PlayerService implements Players {
     stat.recordDay(day.punished(), day.savings().vnd(), day.courtWins());
     players.saveAndFlush(player);
     return Money.of(player.piggyBalance());
+  }
+
+  @Override
+  @Transactional
+  public PlayerProfile purchase(PlayerId id, Purchase purchase) {
+    PlayerEntity player =
+        players
+            .findById(id.value())
+            .orElseThrow(() -> new IllegalStateException("Unknown player " + id));
+    player.withdraw(purchase.price().vnd());
+    if (purchase.skill()) {
+      player.addSkill(purchase.itemId(), clock.instant());
+    } else {
+      stats
+          .findById(id.value())
+          .orElseThrow(() -> new IllegalStateException("No stats for player " + id))
+          .snackBought();
+    }
+    players.saveAndFlush(player);
+    return profile(id);
   }
 
   @Override

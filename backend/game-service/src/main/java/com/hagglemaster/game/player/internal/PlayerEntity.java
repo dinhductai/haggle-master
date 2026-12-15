@@ -71,6 +71,20 @@ class PlayerEntity {
     return piggyBalance;
   }
 
+  void withdraw(long vnd) {
+    if (vnd < 0 || vnd > piggyBalance) {
+      throw new IllegalStateException("Cannot withdraw " + vnd + " from " + piggyBalance);
+    }
+    piggyBalance -= vnd;
+  }
+
+  void addSkill(String skillId, Instant now) {
+    if (skills.stream().anyMatch(s -> s.skillId().equals(skillId))) {
+      throw new IllegalStateException("Skill already owned: " + skillId);
+    }
+    skills.add(new OwnedSkill(skillId, now));
+  }
+
   void deposit(long vnd) {
     if (vnd < 0) {
       throw new IllegalArgumentException("Deposit must not be negative: " + vnd);
