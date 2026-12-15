@@ -170,6 +170,10 @@ class DayEntity {
     clock = Math.min(clock + minutes, LAST_MINUTE);
   }
 
+  void finish() {
+    status = Status.FINISHED;
+  }
+
   void moveTo(String position) {
     this.position = position;
   }

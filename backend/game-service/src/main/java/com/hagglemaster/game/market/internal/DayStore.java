@@ -2,9 +2,14 @@ package com.hagglemaster.game.market.internal;
 
 import com.hagglemaster.game.content.GameContent;
 import com.hagglemaster.game.content.MarketLayout;
+import com.hagglemaster.game.content.MarketLayout.FloorPoint;
 import com.hagglemaster.game.market.DaySnapshot;
+import com.hagglemaster.game.market.MarketDays;
 import com.hagglemaster.game.market.domain.GeneratedDay;
+import com.hagglemaster.game.market.domain.Walking;
+import com.hagglemaster.game.shared.ErrorCode;
 import com.hagglemaster.game.shared.GameClock;
+import com.hagglemaster.game.shared.GameException;
 import com.hagglemaster.game.shared.Money;
 import com.hagglemaster.game.shared.PlayerId;
 import java.time.Clock;
@@ -45,6 +50,26 @@ class DayStore {
   Optional<DaySnapshot> current(PlayerId playerId) {
     return days.findByPlayerIdAndStatus(playerId.value(), DayEntity.Status.SHOPPING)
         .map(this::snapshot);
+  }
+
+  @Transactional
+  MarketDays.Departure finish(PlayerId playerId, UUID dayId) {
+    DayEntity day =
+        days.findById(dayId)
+            .filter(d -> d.playerId().equals(playerId.value()))
+            .orElseThrow(() -> new GameException(ErrorCode.DAY_NOT_FOUND, "No such day " + dayId));
+    boolean wasShopping = day.status() == DayEntity.Status.SHOPPING;
+    if (wasShopping) {
+      day.finish();
+      days.saveAndFlush(day);
+    }
+    Walking walking = new Walking(content.layout());
+    FloorPoint from =
+        DaySnapshot.ENTRANCE.equals(day.position())
+            ? walking.entrance()
+            : Walking.standingPoint(content.stall(day.position()).orElseThrow());
+    return new MarketDays.Departure(
+        snapshot(day), walking.minutes(from, walking.entrance()), wasShopping);
   }
 
   /** Flushes, so a concurrent day for the same player fails here on the unique index. */

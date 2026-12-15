@@ -5,6 +5,7 @@ import com.hagglemaster.game.market.MarketDays;
 import com.hagglemaster.game.market.domain.DayGenerator;
 import com.hagglemaster.game.shared.PlayerId;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -41,6 +42,11 @@ class DayService implements MarketDays {
               .orElseThrow(() -> concurrentStart), // not a concurrent start after all
           false);
     }
+  }
+
+  @Override
+  public Departure finish(PlayerId playerId, UUID dayId) {
+    return store.finish(playerId, dayId);
   }
 
   @Override
