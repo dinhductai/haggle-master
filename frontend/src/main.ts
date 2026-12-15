@@ -3,9 +3,11 @@ import { app, applySound, createApi } from './app';
 import { integerScale } from './display/integerScale';
 import { setLocale } from './i18n/i18n';
 import { BootScene } from './scenes/BootScene';
+import { CourtScene } from './scenes/CourtScene';
 import { HomeScene } from './scenes/HomeScene';
 import { LanguageScene } from './scenes/LanguageScene';
 import { MarketScene } from './scenes/MarketScene';
+import { ResultScene } from './scenes/ResultScene';
 import { TitleScene } from './scenes/TitleScene';
 import { browserLocale, loadSettings, savedLocale } from './state/settings';
 import { Overlay } from './ui/overlay';
@@ -39,7 +41,7 @@ const game = new Phaser.Game({
     mode: Phaser.Scale.NONE,
     zoom: fitZoom(),
   },
-  scene: [BootScene, LanguageScene, TitleScene, HomeScene, MarketScene],
+  scene: [BootScene, LanguageScene, TitleScene, HomeScene, MarketScene, CourtScene, ResultScene],
 });
 
 app.game = game;

@@ -69,9 +69,13 @@ export function frameIndex(manifest: ArtManifest, sheet: string, frame: string):
   return index;
 }
 
-/** Phaser origin that puts the sprite's feet at its x, y. */
-export function feetOrigin(sheet: SheetInfo): { x: number; y: number } {
-  return { x: sheet.anchorX / sheet.frameWidth, y: sheet.anchorY / sheet.frameHeight };
+/**
+ * Phaser origin that puts the sprite's feet at its x, y. Phaser mirrors a flipped sprite inside its
+ * frame, so the feet move to the mirrored column; `flipped` moves the origin with them.
+ */
+export function feetOrigin(sheet: SheetInfo, flipped = false): { x: number; y: number } {
+  const x = sheet.anchorX / sheet.frameWidth;
+  return { x: flipped ? 1 - x : x, y: sheet.anchorY / sheet.frameHeight };
 }
 
 export async function loadArtManifest(fetcher: typeof fetch): Promise<ArtManifest> {
