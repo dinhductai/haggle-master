@@ -6,6 +6,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.hagglemaster.game.shared.PlayerId;
+import com.hagglemaster.game.web.CurrentPlayer;
+import com.hagglemaster.game.web.CurrentPlayerLookup;
 import com.hagglemaster.game.web.PlayerSubject;
 import java.util.List;
 import java.util.UUID;
@@ -39,6 +41,7 @@ class PlayerIT {
   @Autowired private Players players;
   @Autowired private MockMvc mockMvc;
   @Autowired private JdbcClient jdbc;
+  @Autowired private CurrentPlayerLookup lookup;
 
   @Test
   void sameSubjectIsTheSamePlayer() {
@@ -127,6 +130,22 @@ class PlayerIT {
 
     assertThat(profile.kind()).isEqualTo(PlayerKind.USER);
     assertThat(profile.guestTag()).isNull();
+  }
+
+  @Test
+  void lookupGivesTheCurrentPlayerWithSkills() {
+    PlayerSubject subject = guest();
+    PlayerId id = players.register(subject);
+    jdbc.sql(
+            "INSERT INTO player.player_skills (player_id, skill_id, acquired_at)"
+                + " VALUES (:id, 'SHARP_EYE', now())")
+        .param("id", id.value())
+        .update();
+
+    CurrentPlayer current = lookup.lookup(subject);
+
+    assertThat(current.id()).isEqualTo(id);
+    assertThat(current.skills()).containsExactly("SHARP_EYE");
   }
 
   private long rowsFor(PlayerSubject subject) {

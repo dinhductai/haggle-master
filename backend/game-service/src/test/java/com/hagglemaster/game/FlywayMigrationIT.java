@@ -58,6 +58,17 @@ class FlywayMigrationIT {
   }
 
   @Test
+  void createsMarketTables() {
+    List<String> tables =
+        jdbcTemplate.queryForList(
+            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'market'",
+            String.class);
+
+    assertThat(tables)
+        .containsExactlyInAnyOrder("days", "shopping_items", "day_stalls", "stall_offers");
+  }
+
+  @Test
   void recordsSuccessfulInitialMigration() {
     Boolean success =
         jdbcTemplate.queryForObject(
