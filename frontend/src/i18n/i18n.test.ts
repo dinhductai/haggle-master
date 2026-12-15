@@ -1,7 +1,17 @@
 import { afterEach, describe, expect, it, vi as mock } from 'vitest';
 import gameEn from './fixture/en.json';
 import gameVi from './fixture/vi.json';
-import { g, line, loadGameText, money, onLocaleChange, setGameText, setLocale, t } from './i18n';
+import {
+  g,
+  line,
+  loadGameText,
+  money,
+  onLocaleChange,
+  pickLine,
+  setGameText,
+  setLocale,
+  t,
+} from './i18n';
 
 describe('i18n', () => {
   afterEach(() => setLocale('vi'));
@@ -60,5 +70,15 @@ describe('i18n', () => {
     const fetcher = async () => new Response('', { status: 404 });
 
     await expect(loadGameText(fetcher as typeof fetch)).rejects.toThrow('HTTP 404');
+  });
+  it('picks the same variant for the same seed', () => {
+    setGameText('vi', gameVi);
+
+    expect(pickLine('seller.callout.BRASH', 3, { item: 'beef' })).toEqual({
+      key: 'seller.callout.BRASH.1',
+      params: { item: 'beef' },
+    });
+    expect(pickLine('seller.callout.BRASH', 4).key).toBe('seller.callout.BRASH.0');
+    expect(pickLine('mom.nothing', 7).key).toBe('mom.nothing.0');
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import en from './fixture/en.json';
 import vi from './fixture/vi.json';
-import { BEEP, gameString, resolveLine } from './gameText';
+import { BEEP, gameString, lineCount, resolveLine } from './gameText';
 
 describe('resolveLine', () => {
   it('picks the numbered line and formats item, unit and spoken money', () => {
@@ -34,5 +34,13 @@ describe('gameString', () => {
   it('returns names and falls back to the key', () => {
     expect(gameString(en, 'items.beef.name')).toBe('Beef');
     expect(gameString(en, 'items.carp.name')).toBe('items.carp.name');
+  });
+});
+
+describe('lineCount', () => {
+  it('counts the variants of a dialogue', () => {
+    expect(lineCount(vi, 'seller.callout.BRASH')).toBe(2);
+    expect(lineCount(vi, 'mom.task')).toBe(1);
+    expect(lineCount(vi, 'mom.nothing')).toBe(0);
   });
 });
