@@ -1,0 +1,28 @@
+/* Self-hosted fonts (SIL OFL 1.1, licences next to each file in public/fonts/). */
+@font-face {
+  font-family: 'VT323';
+  src: url('/fonts/vt323/VT323-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Bungee';
+  src: url('/fonts/bungee/Bungee-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  src: url('/fonts/bevietnampro/BeVietnamPro-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  src: url('/fonts/bevietnampro/BeVietnamPro-ExtraBold.ttf') format('truetype');
+  font-weight: 800;
+  font-display: block;
+}

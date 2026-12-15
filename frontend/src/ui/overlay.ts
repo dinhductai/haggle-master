@@ -1,3 +1,4 @@
+import './fonts.css';
 import './ui.css';
 
 /** The interface board matches the 1280x720 mockups: four board pixels per game pixel. */
