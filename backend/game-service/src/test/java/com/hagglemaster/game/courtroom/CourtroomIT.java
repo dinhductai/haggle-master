@@ -6,7 +6,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -207,6 +213,31 @@ class CourtroomIT {
             get("/api/court-sessions/" + id).header("X-Dev-Subject", "guest:" + UUID.randomUUID()))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("SESSION_NOT_FOUND"));
+  }
+
+  @Test
+  void doubleClickedOfferIsJudgedOnce() throws Exception {
+    String id = sessionId(enter("ba-tu-beef", "beef"));
+    CountDownLatch start = new CountDownLatch(1);
+    try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+      List<Future<Integer>> calls = new ArrayList<>();
+      for (int i = 0; i < 2; i++) {
+        calls.add(
+            pool.submit(
+                () -> {
+                  start.await();
+                  return offer(id, 1_000).andReturn().getResponse().getStatus();
+                }));
+      }
+      start.countDown();
+      List<Integer> statuses = new ArrayList<>();
+      for (Future<Integer> call : calls) {
+        statuses.add(call.get());
+      }
+
+      assertThat(statuses).containsExactlyInAnyOrder(200, 409);
+    }
+    assertThat(json(call(get("/api/court-sessions/" + id))).get("dignity").asInt()).isEqualTo(1);
   }
 
   @Test
