@@ -83,6 +83,16 @@ class FlywayMigrationIT {
   }
 
   @Test
+  void createsHomeTables() {
+    List<String> tables =
+        jdbcTemplate.queryForList(
+            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'home'",
+            String.class);
+
+    assertThat(tables).containsExactly("day_results");
+  }
+
+  @Test
   void recordsSuccessfulInitialMigration() {
     Boolean success =
         jdbcTemplate.queryForObject(
