@@ -69,6 +69,20 @@ class FlywayMigrationIT {
   }
 
   @Test
+  void createsCourtroomTablesWithOneOpenSessionPerDay() {
+    List<String> tables =
+        jdbcTemplate.queryForList(
+            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'courtroom'",
+            String.class);
+    List<String> indexes =
+        jdbcTemplate.queryForList(
+            "SELECT indexname FROM pg_indexes WHERE schemaname = 'courtroom'", String.class);
+
+    assertThat(tables).containsExactlyInAnyOrder("court_sessions", "court_events");
+    assertThat(indexes).contains("one_open_session_per_day");
+  }
+
+  @Test
   void recordsSuccessfulInitialMigration() {
     Boolean success =
         jdbcTemplate.queryForObject(
