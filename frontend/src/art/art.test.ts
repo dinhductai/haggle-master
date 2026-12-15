@@ -55,5 +55,6 @@ describe('art manifest', () => {
 
   it('puts the origin at the feet', () => {
     expect(feetOrigin(manifest.sheets.kid!)).toEqual({ x: 11 / 25, y: 1 });
+    expect(feetOrigin(manifest.sheets.kid!, true)).toEqual({ x: 14 / 25, y: 1 });
   });
 });
