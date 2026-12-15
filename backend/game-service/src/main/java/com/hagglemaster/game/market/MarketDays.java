@@ -2,6 +2,7 @@ package com.hagglemaster.game.market;
 
 import com.hagglemaster.game.shared.PlayerId;
 import java.util.Optional;
+import java.util.UUID;
 
 /** Public API of the market module for days. */
 public interface MarketDays {
@@ -13,6 +14,19 @@ public interface MarketDays {
   Started start(PlayerId playerId);
 
   Optional<DaySnapshot> current(PlayerId playerId);
+
+  /**
+   * Ends the player's day: no more shopping. Joins the caller's transaction. Calling it again on a
+   * finished day changes nothing. Another player's day is {@code DAY_NOT_FOUND}.
+   */
+  Departure finish(PlayerId playerId, UUID dayId);
+
+  /**
+   * @param day the day, now {@code FINISHED}
+   * @param minutesToEntrance walk from where the player stands to the market entrance
+   * @param wasShopping false when the day had already been finished before this call
+   */
+  record Departure(DaySnapshot day, int minutesToEntrance, boolean wasShopping) {}
 
   /**
    * @param created false when the player already had a day in progress
