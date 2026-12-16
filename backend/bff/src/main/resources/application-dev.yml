@@ -1,0 +1,6 @@
+# Local development over plain http://localhost.
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false
