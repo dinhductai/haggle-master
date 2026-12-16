@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
+import { animFrame } from '../art/anim';
+import { frameIndex, type ArtManifest } from '../art/art';
 import type { DayView } from '../api/types';
+import { marketLight } from '../market/light';
 import type { MarketLayout } from '../state/layout';
 import { DEPTH } from './marketArt';
 
@@ -26,9 +29,9 @@ export function drawDayEffects(
   const rnd = new Phaser.Math.RandomDataGenerator([day.dayId]);
   const { width, height } = scene.scale;
 
-  const tint = day.timeslot === 'MORNING' ? 0xfff2b0 : 0xff8a3c;
+  const light = marketLight(day.clock, day.weather);
   scene.add
-    .rectangle(0, 0, width, height, tint, day.timeslot === 'MORNING' ? 0.08 : 0.12)
+    .rectangle(0, 0, width, height, light.colour, light.alpha)
     .setOrigin(0)
     .setDepth(DEPTH.tint);
 
@@ -72,6 +75,67 @@ export function drawDayEffects(
       scene.tweens.add({ targets: frame, alpha: 0.2, duration: 500, yoyo: true, repeat: -1 });
     }
   }
+}
+
+const BIKE_EVERY = 9000; // ms between motorbikes
+const BIKE_RIDE = 4200; // ms to cross the screen
+
+/**
+ * A motorbike rides along the road every few seconds, alternating direction, and leaves a trail of
+ * dust. Skipped on art drawn before the motorbike sprite existed.
+ */
+export function drawTraffic(scene: Phaser.Scene, art: ArtManifest): void {
+  const sheet = art.sheets.motorbike;
+  const roadY = art.market.roadY;
+  if (!sheet || roadY === undefined) return;
+  const { width } = scene.scale;
+  const margin = sheet.frameWidth;
+  const bike = scene.add
+    .sprite(-margin, roadY + 1, 'motorbike', frameIndex(art, 'motorbike', 'ride0'))
+    .setOrigin(sheet.anchorX / sheet.frameWidth, 1)
+    .setDepth(DEPTH.traffic)
+    .setVisible(false);
+  let rightwards = true;
+  let lastPuff = 0;
+  const ride = (): void => {
+    bike.setVisible(true).setFlipX(!rightwards);
+    bike.x = rightwards ? -margin : width + margin;
+    scene.tweens.add({
+      targets: bike,
+      x: rightwards ? width + margin : -margin,
+      duration: BIKE_RIDE,
+      onUpdate: () => {
+        bike.setFrame(frameIndex(art, 'motorbike', animFrame(sheet, 'ride', scene.time.now)));
+        if (scene.time.now - lastPuff > 90) {
+          lastPuff = scene.time.now;
+          puff(scene, bike.x - (rightwards ? 14 : -14), roadY - 2, rightwards ? -1 : 1);
+        }
+      },
+      onComplete: () => {
+        bike.setVisible(false);
+        rightwards = !rightwards;
+      },
+    });
+  };
+  scene.time.addEvent({
+    delay: BIKE_EVERY,
+    loop: true,
+    startAt: BIKE_EVERY - 1500,
+    callback: ride,
+  });
+}
+
+function puff(scene: Phaser.Scene, x: number, y: number, drift: number): void {
+  const dust = scene.add.circle(x, y, 1.5, 0xe2cfa6, 0.7).setDepth(DEPTH.traffic);
+  scene.tweens.add({
+    targets: dust,
+    x: x + drift * 10,
+    y: y - 8,
+    scale: 3,
+    alpha: 0,
+    duration: 900,
+    onComplete: () => dust.destroy(),
+  });
 }
 
 function drawRain(scene: Phaser.Scene, rnd: Phaser.Math.RandomDataGenerator): void {
