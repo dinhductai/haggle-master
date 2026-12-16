@@ -1,6 +1,7 @@
 package com.hagglemaster.game.web.internal;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -168,6 +169,112 @@ class JwtAuthIT {
                 KEYCLOAK_ISSUER,
                 UUID.randomUUID().toString(),
                 c -> c.claim("azp", "other-client"))));
+  }
+
+  @Test
+  void bffServiceTokenMergesAGuestIntoAnAccount() throws Exception {
+    String guest = guest();
+    me(token(BFF_KEY, BFF_ISSUER, guest, c -> {})).andExpect(status().isOk());
+
+    merge(internalToken(), guest, UUID.randomUUID().toString())
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.outcome").value("MERGED"));
+  }
+
+  @Test
+  void mergingAGuestThatNeverPlayedDoesNothing() throws Exception {
+    merge(internalToken(), guest(), UUID.randomUUID().toString())
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.outcome").value("NO_GUEST"));
+  }
+
+  @Test
+  void guestAlreadyMergedIntoAnotherAccountIsAConflict() throws Exception {
+    String guest = guest();
+    me(token(BFF_KEY, BFF_ISSUER, guest, c -> {})).andExpect(status().isOk());
+    merge(internalToken(), guest, UUID.randomUUID().toString()).andExpect(status().isOk());
+
+    merge(internalToken(), guest, UUID.randomUUID().toString())
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("GUEST_ALREADY_MERGED"));
+  }
+
+  @Test
+  void mergeRequestMustNameBothSubjects() throws Exception {
+    merge(internalToken(), guest(), " ")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+  }
+
+  @Test
+  void mergeWithoutATokenIsUnauthenticated() throws Exception {
+    expectUnauthenticated(
+        mockMvc.perform(
+            post("/internal/players/merge")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(mergeBody(guest(), UUID.randomUUID().toString()))));
+  }
+
+  @Test
+  void serviceTokenWithoutTheInternalScopeIsForbidden() throws Exception {
+    expectForbidden(
+        merge(
+            token(BFF_KEY, BFF_ISSUER, SecurityConfiguration.INTERNAL_SUBJECT, c -> {}),
+            guest(),
+            UUID.randomUUID().toString()));
+  }
+
+  @Test
+  void playersCannotCallInternalEndpoints() throws Exception {
+    expectForbidden(
+        merge(
+            token(BFF_KEY, BFF_ISSUER, guest(), c -> c.claim("scope", "internal")),
+            guest(),
+            UUID.randomUUID().toString()));
+    expectForbidden(
+        merge(
+            token(
+                KEYCLOAK_KEY,
+                KEYCLOAK_ISSUER,
+                SecurityConfiguration.INTERNAL_SUBJECT,
+                keycloak("tai").andThen(c -> c.claim("scope", "internal"))),
+            guest(),
+            UUID.randomUUID().toString()));
+  }
+
+  @Test
+  void serviceTokenIsNotAPlayer() throws Exception {
+    expectUnauthenticated(me(internalToken()));
+  }
+
+  private ResultActions merge(String token, String guestSubject, String userSubject)
+      throws Exception {
+    return mockMvc.perform(
+        post("/internal/players/merge")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(mergeBody(guestSubject, userSubject)));
+  }
+
+  private static String mergeBody(String guestSubject, String userSubject) {
+    return """
+        {"guestSubject": "%s", "userSubject": "%s"}"""
+        .formatted(guestSubject, userSubject);
+  }
+
+  private static String internalToken() {
+    return token(
+        BFF_KEY,
+        BFF_ISSUER,
+        SecurityConfiguration.INTERNAL_SUBJECT,
+        c -> c.claim("scope", "internal"));
+  }
+
+  private static void expectForbidden(ResultActions result) throws Exception {
+    result
+        .andExpect(status().isForbidden())
+        .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+        .andExpect(jsonPath("$.code").value("FORBIDDEN"));
   }
 
   private ResultActions me(String token) throws Exception {
