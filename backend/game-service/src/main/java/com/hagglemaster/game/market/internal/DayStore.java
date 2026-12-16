@@ -5,7 +5,9 @@ import com.hagglemaster.game.content.MarketLayout;
 import com.hagglemaster.game.content.MarketLayout.FloorPoint;
 import com.hagglemaster.game.market.DaySnapshot;
 import com.hagglemaster.game.market.MarketDays;
+import com.hagglemaster.game.market.MarketEvent;
 import com.hagglemaster.game.market.domain.GeneratedDay;
+import com.hagglemaster.game.market.domain.RandomEvents;
 import com.hagglemaster.game.market.domain.Walking;
 import com.hagglemaster.game.shared.ErrorCode;
 import com.hagglemaster.game.shared.GameClock;
@@ -13,6 +15,7 @@ import com.hagglemaster.game.shared.GameException;
 import com.hagglemaster.game.shared.Money;
 import com.hagglemaster.game.shared.PlayerId;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -70,6 +73,30 @@ class DayStore {
             : Walking.standingPoint(content.stall(day.position()).orElseThrow());
     return new MarketDays.Departure(
         snapshot(day), walking.minutes(from, walking.entrance()), wasShopping);
+  }
+
+  /**
+   * Rolls the walk's events and applies them to the day: gossip costs minutes, a pickpocket cash.
+   */
+  List<MarketEvent> applyRandomEvents(DayEntity day, RandomEvents.Walk walk) {
+    RandomEvents.Outcome outcome =
+        new RandomEvents(content.globals().randomEvents())
+            .roll(
+                day.seed(),
+                walk,
+                new RandomEvents.Today(day.gossiped(), day.pickpocketLoss() > 0),
+                Money.of(day.budget() - day.cashSpent() - day.pickpocketLoss()));
+    List<MarketEvent> events = new ArrayList<>();
+    if (outcome.gossip()) {
+      day.recordGossip();
+      day.advanceClock(outcome.extraMinutes());
+      events.add(MarketEvent.GOSSIP);
+    }
+    if (outcome.pickpocket()) {
+      day.recordPickpocket(outcome.stolen().vnd());
+      events.add(MarketEvent.PICKPOCKET);
+    }
+    return events;
   }
 
   /** Flushes, so a concurrent day for the same player fails here on the unique index. */

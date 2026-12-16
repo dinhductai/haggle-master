@@ -42,6 +42,11 @@ public final class Walking {
     return best;
   }
 
+  /** Whether the route takes the stairs. */
+  public static boolean changesFloor(FloorPoint from, FloorPoint to) {
+    return !from.floor().equals(to.floor());
+  }
+
   /** {@code ceil(distance / walkSpeed)}; standing still costs nothing. */
   public int minutes(FloorPoint from, FloorPoint to) {
     int px = distancePx(from, to);

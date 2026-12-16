@@ -114,7 +114,7 @@ class CourtService implements Courtroom {
       entity = null;
       type = CourtEventLog.Type.ENTERED;
     }
-    day = market.walkTo(dayId, stallId);
+    day = market.walkTo(dayId, stallId).day();
     save(entity, session);
     int seq = events.nextSeq(session.id());
     LineRef greet =

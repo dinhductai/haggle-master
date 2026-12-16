@@ -4,12 +4,16 @@ import com.hagglemaster.game.content.GameContent;
 import com.hagglemaster.game.content.MarketLayout.FloorPoint;
 import com.hagglemaster.game.market.DaySnapshot;
 import com.hagglemaster.game.market.MarketActions;
+import com.hagglemaster.game.market.MarketEvent;
+import com.hagglemaster.game.market.domain.RandomEvents;
 import com.hagglemaster.game.market.domain.Walking;
 import com.hagglemaster.game.shared.ErrorCode;
+import com.hagglemaster.game.shared.GameClock;
 import com.hagglemaster.game.shared.GameException;
 import com.hagglemaster.game.shared.Money;
 import com.hagglemaster.game.shared.PlayerId;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -50,12 +54,21 @@ class MarketActionService implements MarketActions {
   }
 
   @Override
-  public DaySnapshot walkTo(UUID dayId, String stallId) {
+  public Arrival walkTo(UUID dayId, String stallId) {
     DayEntity day = load(dayId);
+    FloorPoint from = point(day.position());
     FloorPoint target = Walking.standingPoint(content.stall(stallId).orElseThrow());
-    day.advanceClock(walking.minutes(point(day.position()), target) + ENTER_MINUTES);
+    List<MarketEvent> events =
+        store.applyRandomEvents(
+            day,
+            new RandomEvents.Walk(
+                stallId,
+                GameClock.ofMinutes(day.clock()),
+                true,
+                Walking.changesFloor(from, target)));
+    day.advanceClock(walking.minutes(from, target) + ENTER_MINUTES);
     day.moveTo(stallId);
-    return store.snapshot(day);
+    return new Arrival(store.snapshot(day), events);
   }
 
   @Override
