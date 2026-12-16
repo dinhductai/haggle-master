@@ -33,6 +33,11 @@
   "title.tagline": "Mom sends you to the market. Every haggle goes to court.",
   "title.play": "PLAY",
   "title.login": "Log in to keep your piggy bank",
+  "title.logout": "Log out",
+  "title.loginDropsDay": "You are still out shopping. Logging in drops this trip; your piggy bank stays.",
+  "title.loginAnyway": "Log in anyway",
+  "title.stay": "Stay",
+  "title.loginFailed": "Login did not work, please try again.",
   "title.piggy": "Piggy bank & skills",
   "title.settings": "Settings",
   "title.soon": "Coming soon",
@@ -142,5 +147,7 @@
   "piggy.owned": "Owned",
   "piggy.tooPoor": "Not enough",
   "piggy.learned": "You learned {item}!",
-  "piggy.ate": "Yum! The {item} is gone."
+  "piggy.ate": "Yum! The {item} is gone.",
+  "player.guest": "Guest {tag}",
+  "player.account": "Account"
 }

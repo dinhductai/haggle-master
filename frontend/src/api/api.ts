@@ -22,10 +22,8 @@ export class ApiError extends Error {
 
 export interface ApiOptions {
   fetch: typeof fetch;
-  /** Cookie string to read the CSRF token from (the BFF sets it from M3). */
+  /** Cookie string to read the CSRF token from (the BFF sets cookie XSRF-TOKEN). */
   cookies: () => string;
-  /** Dev builds only: the subject sent as X-Dev-Subject to game-service in profile dev-noauth. */
-  devSubject?: () => string;
 }
 
 const CSRF_COOKIE = 'XSRF-TOKEN';
@@ -90,6 +88,15 @@ export class Api {
     return this.call('POST', '/api/shop/purchases', { itemId });
   }
 
+  /**
+   * Ends the session at the BFF. The BFF answers with Keycloak's sign-out page, which the caller
+   * must open itself: fetch cannot follow a redirect to another origin.
+   */
+  async logout(): Promise<string> {
+    const { redirectUrl } = await this.call<{ redirectUrl: string }>('POST', '/logout');
+    return redirectUrl;
+  }
+
   private async call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (body !== undefined) {
@@ -100,9 +107,6 @@ export class Api {
       if (token) {
         headers['X-XSRF-TOKEN'] = token;
       }
-    }
-    if (this.options.devSubject) {
-      headers['X-Dev-Subject'] = this.options.devSubject();
     }
 
     let response: Response;

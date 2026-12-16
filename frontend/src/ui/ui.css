@@ -1268,3 +1268,29 @@
   font-size: 26px;
   line-height: 1;
 }
+
+/* Title: who is playing, and the question before signing in drops a day in progress (M3). */
+.title-player {
+  margin: 4px 0 0;
+  font-size: 26px;
+  color: #c9a46a;
+}
+
+.login-confirm {
+  width: 620px;
+  padding: 24px 28px;
+  font-size: 28px;
+}
+
+.login-confirm-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.login-confirm-actions button {
+  height: 56px;
+  padding: 0 20px;
+  font-size: 28px;
+}

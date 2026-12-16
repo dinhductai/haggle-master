@@ -16,10 +16,15 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5180,
       strictPort: true,
-      proxy: {
-        // game-service in dev; the BFF takes this role from M3.
-        '/api': 'http://localhost:8081',
-      },
+      // Everything server-side goes through the BFF, as behind Caddy in production. The Host header
+      // is kept (no changeOrigin), so the BFF builds its redirect URIs on localhost:5180 and the
+      // session cookie belongs to the game's origin.
+      proxy: Object.fromEntries(
+        ['/api', '/oauth2', '/login', '/logout'].map((path) => [
+          path,
+          { target: 'http://localhost:8090', changeOrigin: false },
+        ]),
+      ),
     },
     build: {
       rolldownOptions: {
