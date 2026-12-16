@@ -12,6 +12,7 @@ import { el } from '../ui/dom';
 import { errorText } from '../ui/errors';
 import { bottomBar, marketHud } from '../ui/marketHud';
 import { showScreen } from '../ui/screen';
+import { settingsPanel } from '../ui/settingsPanel';
 import { DEPTH, drawMarket } from './marketArt';
 import { drawDayEffects } from './marketEffects';
 
@@ -24,7 +25,11 @@ const bubbleX = (x: number): string =>
   `${Math.min(1280 - BUBBLE_HALF, Math.max(BUBBLE_HALF, x))}px`;
 const WALK_FRAMES = ['walk0', 'walk1', 'walk2', 'walk3'];
 
-type Modal = { kind: 'choose'; stallId: string; items: string[] } | { kind: 'deadline' } | null;
+type Modal =
+  | { kind: 'choose'; stallId: string; items: string[] }
+  | { kind: 'deadline' }
+  | { kind: 'settings' }
+  | null;
 
 /** Walking the market, entering stalls and going home (docs/06-frontend.md, MarketScene). */
 export class MarketScene extends Phaser.Scene {
@@ -329,6 +334,10 @@ export class MarketScene extends Phaser.Scene {
             this.redraw();
           },
           onGoHome: () => void this.goHome(),
+          onSettings: () => {
+            this.modal = { kind: 'settings' };
+            this.redraw();
+          },
         },
       ),
     );
@@ -336,6 +345,15 @@ export class MarketScene extends Phaser.Scene {
     if (this.modal?.kind === 'choose')
       elements.push(this.chooseModal(this.modal.stallId, this.modal.items));
     if (this.modal?.kind === 'deadline') elements.push(this.deadlineModal());
+    if (this.modal?.kind === 'settings') {
+      elements.push(
+        settingsPanel(() => {
+          // Mom's call stays up if the deadline passed while the panel was open.
+          this.modal = deadlinePassed(day) ? { kind: 'deadline' } : null;
+          this.redraw();
+        }),
+      );
+    }
     return elements;
   }
 

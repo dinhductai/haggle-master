@@ -28,10 +28,11 @@ export function marketHud(day: DayView): HTMLElement[] {
 export interface BottomBarActions {
   onList: () => void;
   onGoHome: () => void;
+  onSettings: () => void;
   busy: boolean;
 }
 
-/** Bottom bar: List, Piggy bank (F2-05), Go home and the ticker. */
+/** Bottom bar: List, Piggy bank, the ticker, Settings and Go home. */
 export function bottomBar(
   parts: TickerPart[],
   player: PlayerView | null,
@@ -48,6 +49,7 @@ export function bottomBar(
     el('div', { className: 'paper ticker' }, [
       el('span', { className: 'ticker-text', text: ticker }),
     ]),
+    settingsButton(actions.onSettings),
     el('button', {
       className: 'plate',
       text: t('market.goHome'),
@@ -55,4 +57,14 @@ export function bottomBar(
       onClick: actions.onGoHome,
     }),
   ]);
+}
+
+/** Gear button that opens Settings from any screen, so the language can change mid-day. */
+export function settingsButton(onOpen: () => void): HTMLElement {
+  return el('button', {
+    className: 'plate settings-gear',
+    text: '⚙',
+    attrs: { 'aria-label': t('title.settings'), title: t('title.settings') },
+    onClick: onOpen,
+  });
 }
