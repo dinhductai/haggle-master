@@ -62,17 +62,26 @@ class DayStore {
             .filter(d -> d.playerId().equals(playerId.value()))
             .orElseThrow(() -> new GameException(ErrorCode.DAY_NOT_FOUND, "No such day " + dayId));
     boolean wasShopping = day.status() == DayEntity.Status.SHOPPING;
-    if (wasShopping) {
-      day.finish();
-      days.saveAndFlush(day);
-    }
     Walking walking = new Walking(content.layout());
     FloorPoint from =
         DaySnapshot.ENTRANCE.equals(day.position())
             ? walking.entrance()
             : Walking.standingPoint(content.stall(day.position()).orElseThrow());
+    List<MarketEvent> events = List.of();
+    if (wasShopping) {
+      events =
+          applyRandomEvents(
+              day,
+              new RandomEvents.Walk(
+                  DaySnapshot.ENTRANCE,
+                  GameClock.ofMinutes(day.clock()),
+                  false,
+                  Walking.changesFloor(from, walking.entrance())));
+      day.finish();
+      days.saveAndFlush(day);
+    }
     return new MarketDays.Departure(
-        snapshot(day), walking.minutes(from, walking.entrance()), wasShopping);
+        snapshot(day), walking.minutes(from, walking.entrance()), wasShopping, events);
   }
 
   /**
