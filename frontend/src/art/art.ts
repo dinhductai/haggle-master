@@ -29,8 +29,15 @@ interface Spot {
 export interface ArtManifest {
   sheets: Record<string, SheetInfo>;
   layers: Record<string, LayerInfo>;
-  /** roadY: where the motorbike's wheels touch the road; art drawn before F4-05 has none. */
-  market: { sellerFeetAboveFloor: number; roadY?: number };
+  /**
+   * roadY: where the motorbike's wheels touch the road (F4-05); shoppers: people standing in the
+   * aisles (F4-07). Art drawn before those milestones has neither.
+   */
+  market: {
+    sellerFeetAboveFloor: number;
+    roadY?: number;
+    shoppers?: { sheet: string; x: number; feetY: number; flip: boolean }[];
+  };
   court: {
     scale: number;
     judge: Spot;

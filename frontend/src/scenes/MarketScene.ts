@@ -16,7 +16,7 @@ import { errorText } from '../ui/errors';
 import { bottomBar, marketHud } from '../ui/marketHud';
 import { showScreen } from '../ui/screen';
 import { settingsPanel } from '../ui/settingsPanel';
-import { DEPTH, drawMarket } from './marketArt';
+import { DEPTH, drawMarket, drawShoppers } from './marketArt';
 import { drawDayEffects, drawTraffic } from './marketEffects';
 import { goTo } from '../ui/transition';
 
@@ -93,6 +93,7 @@ export class MarketScene extends Phaser.Scene {
     const day = state.day!;
     const banned = new Set(day.stalls.filter((s) => s.banned).map((s) => s.stallId));
     this.sellers = drawMarket(this, this.art, this.layout, banned);
+    drawShoppers(this, this.art);
     drawDayEffects(this, this.layout, day, state.player?.skills.includes('SHARP_EYE') ?? false);
     drawTraffic(this, this.art);
     app.sfx.startAmbience(day.weather === 'RAINY');

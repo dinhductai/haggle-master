@@ -9,7 +9,7 @@ import { errorText } from '../ui/errors';
 import { playerLabel } from '../ui/playerLabel';
 import { showScreen } from '../ui/screen';
 import { settingsPanel } from '../ui/settingsPanel';
-import { drawMarket } from './marketArt';
+import { drawMarket, drawShoppers } from './marketArt';
 import { drawTraffic } from './marketEffects';
 import { goTo } from '../ui/transition';
 
@@ -40,6 +40,7 @@ export class TitleScene extends Phaser.Scene {
     }
 
     drawMarket(this, art, layout);
+    drawShoppers(this, art);
     drawTraffic(this, art);
     const shade = this.add.graphics();
     shade.fillGradientStyle(0x2a1d18, 0x2a1d18, 0x2a1d18, 0x2a1d18, 0.35, 0.35, 0.9, 0.9);
