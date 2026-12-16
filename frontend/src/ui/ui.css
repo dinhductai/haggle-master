@@ -617,6 +617,12 @@
   padding: 24px 18px 26px;
 }
 
+/* Up to ten complaints (beef or veg with Sharp Eye): one more row, growing upwards. */
+.complaints.tall {
+  top: 476px;
+  height: 232px;
+}
+
 .complaints-title {
   position: absolute;
   left: 18px;
