@@ -34,6 +34,10 @@ export const LOOPS: Readonly<Record<string, Loop>> = {
     ['cry', 260],
     ['cry-sob', 260],
   ],
+  ride: [
+    ['ride0', 110],
+    ['ride1', 110],
+  ],
 };
 
 /**

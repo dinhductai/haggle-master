@@ -10,8 +10,9 @@ export const DEPTH = {
   goods: 3,
   flies: 4,
   player: 5,
-  tint: 6,
-  weather: 7,
+  traffic: 6,
+  tint: 7,
+  weather: 8,
 } as const;
 
 /**

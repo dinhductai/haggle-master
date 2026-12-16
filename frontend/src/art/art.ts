@@ -29,7 +29,8 @@ interface Spot {
 export interface ArtManifest {
   sheets: Record<string, SheetInfo>;
   layers: Record<string, LayerInfo>;
-  market: { sellerFeetAboveFloor: number };
+  /** roadY: where the motorbike's wheels touch the road; art drawn before F4-05 has none. */
+  market: { sellerFeetAboveFloor: number; roadY?: number };
   court: {
     scale: number;
     judge: Spot;
