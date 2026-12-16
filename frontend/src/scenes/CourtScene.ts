@@ -22,6 +22,8 @@ const MAX_DIGNITY = 2;
 /** Text width inside a complaint button on the 1280x720 board, and its usual font size. */
 const COMPLAINT_WIDTH = 375;
 const COMPLAINT_FONT = 21;
+/** Complaints that fit the usual board (two columns, four rows); more make the board taller. */
+const COMPLAINTS_PER_BOARD = 8;
 const SCALE = 2; // the courtroom is drawn at 160x90 and shown twice as big
 const CAT_COLOURS = [0, 1, 2, 2, 3, 0]; // colour per balcony seat, as in the generated art
 
@@ -396,7 +398,8 @@ export class CourtScene extends Phaser.Scene {
 
   private panels(session: CourtSessionView): HTMLElement[] {
     const disabled = this.busy ? { disabled: '' } : {};
-    const complaints = el('div', { className: 'paper complaints' }, [
+    const tall = session.complaints.length > COMPLAINTS_PER_BOARD;
+    const complaints = el('div', { className: `paper complaints${tall ? ' tall' : ''}` }, [
       el('div', { className: 'complaints-title title', text: t('court.objectionPanel') }),
       el(
         'div',
