@@ -16,7 +16,7 @@ import { bottomBar, marketHud } from '../ui/marketHud';
 import { showScreen } from '../ui/screen';
 import { settingsPanel } from '../ui/settingsPanel';
 import { DEPTH, drawMarket } from './marketArt';
-import { drawDayEffects } from './marketEffects';
+import { drawDayEffects, drawTraffic } from './marketEffects';
 
 const WALK_SPEED = 48; // game pixels per second, only for drawing
 const BOARD = 4; // interface board pixels per game pixel
@@ -91,6 +91,7 @@ export class MarketScene extends Phaser.Scene {
     const banned = new Set(day.stalls.filter((s) => s.banned).map((s) => s.stallId));
     this.sellers = drawMarket(this, this.art, this.layout, banned);
     drawDayEffects(this, this.layout, day, state.player?.skills.includes('SHARP_EYE') ?? false);
+    drawTraffic(this, this.art);
 
     const start = positionPoint(this.layout, day.position);
     this.floor = start.floor;

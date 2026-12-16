@@ -10,6 +10,7 @@ import { playerLabel } from '../ui/playerLabel';
 import { showScreen } from '../ui/screen';
 import { settingsPanel } from '../ui/settingsPanel';
 import { drawMarket } from './marketArt';
+import { drawTraffic } from './marketEffects';
 
 /** First screen (mockup 01): Play, Log in or Log out, Piggy bank, Settings. */
 export class TitleScene extends Phaser.Scene {
@@ -38,6 +39,7 @@ export class TitleScene extends Phaser.Scene {
     }
 
     drawMarket(this, art, layout);
+    drawTraffic(this, art);
     const shade = this.add.graphics();
     shade.fillGradientStyle(0x2a1d18, 0x2a1d18, 0x2a1d18, 0x2a1d18, 0.35, 0.35, 0.9, 0.9);
     shade.fillRect(0, 0, 320, 180);
