@@ -33,6 +33,11 @@
   "title.tagline": "Mẹ sai đi chợ. Mỗi lần trả giá là một phiên tòa.",
   "title.play": "CHƠI NGAY",
   "title.login": "Đăng nhập để giữ heo đất",
+  "title.logout": "Đăng xuất",
+  "title.loginDropsDay": "Con đang đi chợ dở. Đăng nhập thì bỏ chuyến đi chợ này, heo đất vẫn giữ nguyên.",
+  "title.loginAnyway": "Vẫn đăng nhập",
+  "title.stay": "Ở lại",
+  "title.loginFailed": "Đăng nhập không thành công, thử lại nhé.",
   "title.piggy": "Heo đất & kỹ năng",
   "title.settings": "Cài đặt",
   "title.soon": "Sắp có",
@@ -142,5 +147,7 @@
   "piggy.owned": "Đã có",
   "piggy.tooPoor": "Thiếu tiền",
   "piggy.learned": "Đã có kỹ năng {item}!",
-  "piggy.ate": "Măm măm! Hết {item}."
+  "piggy.ate": "Măm măm! Hết {item}.",
+  "player.guest": "Khách {tag}",
+  "player.account": "Tài khoản"
 }
