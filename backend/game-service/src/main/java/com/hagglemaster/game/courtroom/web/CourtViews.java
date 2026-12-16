@@ -27,7 +27,8 @@ final class CourtViews {
       int clock,
       int deadline,
       long cashLeft,
-      LineRef lastSellerLine) {}
+      LineRef lastSellerLine,
+      List<String> events) {}
 
   record ComplaintView(String id, boolean used) {}
 
@@ -54,7 +55,8 @@ final class CourtViews {
         state.day().clock().minutes(),
         state.day().deadline().minutes(),
         state.day().cashLeft().vnd(),
-        state.lastSellerLine());
+        state.lastSellerLine(),
+        state.events().stream().map(Enum::name).toList());
   }
 
   static CourtActionResult action(CourtState state) {

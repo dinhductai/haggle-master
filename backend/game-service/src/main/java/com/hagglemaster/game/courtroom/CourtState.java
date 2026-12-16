@@ -4,6 +4,7 @@ import com.hagglemaster.game.courtroom.domain.CourtSession;
 import com.hagglemaster.game.courtroom.domain.Outcome;
 import com.hagglemaster.game.courtroom.domain.Reaction;
 import com.hagglemaster.game.market.DaySnapshot;
+import com.hagglemaster.game.market.MarketEvent;
 import com.hagglemaster.game.shared.LineRef;
 import java.util.List;
 
@@ -21,10 +22,12 @@ public record CourtState(
     List<ComplaintOption> complaints,
     LineRef lastSellerLine,
     Outcome outcome,
-    Reaction reaction) {
+    Reaction reaction,
+    List<MarketEvent> events) {
 
   public CourtState {
     complaints = List.copyOf(complaints);
+    events = List.copyOf(events);
   }
 
   public record ComplaintOption(String id, boolean used) {}

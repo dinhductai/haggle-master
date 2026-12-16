@@ -13,6 +13,7 @@ import com.hagglemaster.game.courtroom.domain.SessionStatus;
 import com.hagglemaster.game.courtroom.domain.Terms;
 import com.hagglemaster.game.market.DaySnapshot;
 import com.hagglemaster.game.market.MarketActions;
+import com.hagglemaster.game.market.MarketEvent;
 import com.hagglemaster.game.rules.EvaluationContext;
 import com.hagglemaster.game.rules.RuleEngine;
 import com.hagglemaster.game.shared.ErrorCode;
@@ -114,7 +115,8 @@ class CourtService implements Courtroom {
       entity = null;
       type = CourtEventLog.Type.ENTERED;
     }
-    day = market.walkTo(dayId, stallId).day();
+    MarketActions.Arrival arrival = market.walkTo(dayId, stallId);
+    day = arrival.day();
     save(entity, session);
     int seq = events.nextSeq(session.id());
     LineRef greet =
@@ -125,7 +127,7 @@ class CourtService implements Courtroom {
         type,
         day.clock().minutes(),
         Map.of(CourtEventLog.SELLER_LINE, CourtEventLog.line(greet)));
-    return state(session, day, player, null, null);
+    return state(session, day, player, null, null, arrival.events());
   }
 
   @Override
@@ -331,6 +333,16 @@ class CourtService implements Courtroom {
       CurrentPlayer player,
       Outcome outcome,
       Reaction reaction) {
+    return state(session, day, player, outcome, reaction, List.of());
+  }
+
+  private CourtState state(
+      CourtSession session,
+      DaySnapshot day,
+      CurrentPlayer player,
+      Outcome outcome,
+      Reaction reaction,
+      List<MarketEvent> marketEvents) {
     List<CourtState.ComplaintOption> complaints =
         rules.availableFor(session.itemId(), player.skills()).stream()
             .map(
@@ -347,7 +359,8 @@ class CourtService implements Courtroom {
         complaints,
         last,
         outcome,
-        reaction);
+        reaction,
+        marketEvents);
   }
 
   private CourtSessionEntity ownSession(CurrentPlayer player, UUID sessionId) {
