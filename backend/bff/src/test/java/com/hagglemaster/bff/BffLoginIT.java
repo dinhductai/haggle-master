@@ -229,6 +229,16 @@ class BffLoginIT {
     send(get("/api/me"));
     assertThat(received("/api/me").path()).isEqualTo("/api/me");
     assertThat(RECEIVED).isEmpty();
+
+    // The game signs out with fetch, which cannot follow a redirect to Keycloak.
+    HttpResponse<String> logout =
+        send(
+            post("/logout")
+                .header("Accept", "application/json")
+                .header("X-XSRF-TOKEN", cookie("XSRF-TOKEN")));
+    assertThat(logout.statusCode()).isEqualTo(200);
+    assertThat(logout.body())
+        .startsWith("{\"redirectUrl\":\"" + issuer() + "/protocol/openid-connect/logout?");
   }
 
   private void signIn(String username) throws Exception {

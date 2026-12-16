@@ -49,6 +49,7 @@ class SecurityConfiguration {
     OidcClientInitiatedLogoutSuccessHandler keycloakLogout =
         new OidcClientInitiatedLogoutSuccessHandler(registrations);
     keycloakLogout.setPostLogoutRedirectUri("{baseUrl}/");
+    keycloakLogout.setRedirectStrategy(new JsonOrRedirect());
 
     http.csrf(c -> c.spa())
         .authorizeHttpRequests(a -> a.anyRequest().permitAll())
