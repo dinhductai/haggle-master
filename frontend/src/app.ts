@@ -28,4 +28,5 @@ export function createApi(): Api {
 export function applySound(settings: Settings): void {
   app.game.sound.volume = settings.volume / 100;
   app.game.sound.mute = settings.muted;
+  app.sfx.refresh();
 }
