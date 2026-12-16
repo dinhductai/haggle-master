@@ -49,6 +49,31 @@ class HomeJudgeTest {
   }
 
   @Test
+  void aSmallTheftComesOutOfTheSavings() {
+    // Saved 14,000; the pickpocket took 10,000. Mom still gets the change she expects.
+    HomeJudge.Judgement result =
+        judge.judge(1L, MOCKUP, BUDGET, ON_TIME, DEADLINE, Money.of(10_000));
+
+    assertThat(result.verdict()).isEqualTo(Verdict.PRAISED);
+    assertThat(result.totalPaid()).isEqualTo(Money.of(176_000));
+    assertThat(result.changeToMom()).isEqualTo(Money.of(10_000));
+    assertThat(result.savings()).isEqualTo(Money.of(4_000));
+  }
+
+  @Test
+  void aTheftBiggerThanTheSavingsLooksLikeOverpaying() {
+    // Saved 14,000; the pickpocket took 20,000: mom gets 6,000 less change than the market price.
+    HomeJudge.Judgement result =
+        judge.judge(1L, MOCKUP, BUDGET, ON_TIME, DEADLINE, Money.of(20_000));
+
+    assertThat(result.verdict()).isEqualTo(Verdict.PUNISHED);
+    assertThat(result.reasons()).containsExactly(Reason.OVERPAID);
+    assertThat(result.changeToMom()).isEqualTo(Money.of(4_000));
+    assertThat(result.savings()).isEqualTo(Money.ZERO);
+    assertThat(result.momSituation()).isEqualTo("overpaid");
+  }
+
+  @Test
   void aMissingItemIsPunishedWithoutSavings() {
     List<HomeJudge.ListItem> items =
         List.of(
