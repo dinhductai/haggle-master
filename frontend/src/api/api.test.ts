@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Api, ApiError, readCookie } from './api';
-import { devSubject, DEV_SUBJECT_KEY } from './devSubject';
 
 const json = (status: number, body: unknown, type = 'application/json'): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': type } });
@@ -69,10 +68,9 @@ describe('Api', () => {
     await expect(api.currentDay()).resolves.toBeNull();
   });
 
-  it('sends the CSRF token on writes only, and the dev subject when given', async () => {
+  it('sends the CSRF token on writes only, and never an identity of its own', async () => {
     const { api, fetch } = apiWith(() => json(200, {}), {
       cookies: () => 'theme=dark; XSRF-TOKEN=abc%3D',
-      devSubject: () => 'guest:dev',
     });
 
     await api.startDay();
@@ -80,8 +78,25 @@ describe('Api', () => {
 
     const headers = (call: number) =>
       (fetch.mock.calls[call] as unknown as [string, RequestInit])[1].headers;
-    expect(headers(0)).toMatchObject({ 'X-XSRF-TOKEN': 'abc=', 'X-Dev-Subject': 'guest:dev' });
+    expect(headers(0)).toMatchObject({ 'X-XSRF-TOKEN': 'abc=' });
     expect(headers(1)).not.toHaveProperty('X-XSRF-TOKEN');
+    for (const call of [0, 1]) {
+      expect(headers(call)).not.toHaveProperty('X-Dev-Subject');
+      expect(headers(call)).not.toHaveProperty('Authorization');
+    }
+  });
+
+  it('signs out with the CSRF token and asks for JSON, returning where to go next', async () => {
+    const { api, fetch } = apiWith(() => json(200, { redirectUrl: 'http://kc.test/logout?x=1' }), {
+      cookies: () => 'XSRF-TOKEN=tok',
+    });
+
+    await expect(api.logout()).resolves.toBe('http://kc.test/logout?x=1');
+
+    const [path, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(path).toBe('/logout');
+    expect(init.method).toBe('POST');
+    expect(init.headers).toMatchObject({ Accept: 'application/json', 'X-XSRF-TOKEN': 'tok' });
   });
 });
 
@@ -89,22 +104,5 @@ describe('readCookie', () => {
   it('finds a cookie among others', () => {
     expect(readCookie('a=1; XSRF-TOKEN=t; b=2', 'XSRF-TOKEN')).toBe('t');
     expect(readCookie('a=1', 'XSRF-TOKEN')).toBeNull();
-  });
-});
-
-describe('devSubject', () => {
-  it('creates a guest subject once and keeps it', () => {
-    const store = new Map<string, string>();
-    const storage = {
-      getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => void store.set(k, v),
-    } as Storage;
-
-    const first = devSubject(storage, () => 'id-1');
-    const second = devSubject(storage, () => 'id-2');
-
-    expect(first).toBe('guest:id-1');
-    expect(second).toBe('guest:id-1');
-    expect(store.get(DEV_SUBJECT_KEY)).toBe('guest:id-1');
   });
 });

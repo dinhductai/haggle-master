@@ -1,6 +1,5 @@
 import type Phaser from 'phaser';
 import { Api } from './api/api';
-import { devSubject } from './api/devSubject';
 import type { Sfx } from './audio/sfx';
 import type { MemeManifest } from './court/memes';
 import type { Settings } from './state/settings';
@@ -22,10 +21,6 @@ export function createApi(): Api {
   return new Api({
     fetch: fetch.bind(window),
     cookies: () => document.cookie,
-    // Dev builds only: production has no dev-noauth game-service, and this branch is removed.
-    ...(import.meta.env.DEV
-      ? { devSubject: () => devSubject(localStorage, () => crypto.randomUUID()) }
-      : {}),
   });
 }
 
