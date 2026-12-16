@@ -6,6 +6,20 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6389}
       password: ${REDIS_PASSWORD:}
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: bff
+            client-secret: ${BFF_CLIENT_SECRET:}
+            authorization-grant-type: authorization_code
+            scope: openid, profile
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          keycloak:
+            # Read at startup (OpenID discovery), so Keycloak must be up before the BFF.
+            issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/hagglemaster}
   session:
     data:
       redis:
@@ -28,6 +42,7 @@ bff:
   issuer: ${BFF_ISSUER:http://localhost:8090}
   game-service-uri: ${GAME_SERVICE_URI:http://localhost:8081}
   guest-token-ttl: 5m
+  user-session-ttl: 7d
 
 # Actuator runs on its own port so it is never exposed through the public routes.
 management:
