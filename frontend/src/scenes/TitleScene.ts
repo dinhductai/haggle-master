@@ -11,6 +11,7 @@ import { showScreen } from '../ui/screen';
 import { settingsPanel } from '../ui/settingsPanel';
 import { drawMarket } from './marketArt';
 import { drawTraffic } from './marketEffects';
+import { goTo } from '../ui/transition';
 
 /** First screen (mockup 01): Play, Log in or Log out, Piggy bank, Settings. */
 export class TitleScene extends Phaser.Scene {
@@ -90,7 +91,7 @@ export class TitleScene extends Phaser.Scene {
         el('button', {
           className: 'wood',
           text: t('title.piggy'),
-          onClick: () => this.scene.start('PiggyScene', { from: 'TitleScene' }),
+          onClick: () => goTo(this, 'PiggyScene', { from: 'TitleScene' }),
         }),
         el('button', {
           className: 'wood',
@@ -186,7 +187,7 @@ export class TitleScene extends Phaser.Scene {
     this.redraw();
     try {
       state.day = await app.api.startDay();
-      this.scene.start('HomeScene');
+      goTo(this, 'HomeScene');
     } catch (error) {
       this.starting = false;
       this.error = errorText(error);
