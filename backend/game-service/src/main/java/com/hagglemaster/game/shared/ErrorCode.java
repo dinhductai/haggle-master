@@ -24,6 +24,8 @@ public enum ErrorCode {
   DEADLINE_PASSED(409),
   SKILL_ALREADY_OWNED(409),
   CONCURRENT_MODIFICATION(409),
+  /** The guest was already merged into a different account. */
+  GUEST_ALREADY_MERGED(409),
   RATE_LIMITED(429),
   /**
    * A request the API does not support at all (unknown path, wrong method or media type). Raised by

@@ -33,6 +33,27 @@ public interface Players {
   PlayerProfile purchase(PlayerId id, Purchase purchase);
 
   /**
+   * Moves a guest's piggy bank, skills and stats into a user's account when the guest signs in
+   * (docs/04-api.md section 6). Piggy balances and counters add up, skills are united keeping the
+   * earlier purchase, the best savings is the larger one. The guest keeps its rows, marked as
+   * merged, with an empty piggy bank. Calling again with the same pair changes nothing; two calls
+   * at once merge once.
+   *
+   * @throws com.hagglemaster.game.shared.GameException {@code GUEST_ALREADY_MERGED} when the guest
+   *     went into another account, {@code VALIDATION_ERROR} when the subjects are not a guest and a
+   *     user
+   */
+  MergeOutcome mergeGuest(PlayerSubject guest, PlayerSubject user);
+
+  enum MergeOutcome {
+    MERGED,
+    /** The guest was merged into this user before. */
+    ALREADY_MERGED,
+    /** The guest never played, so there is nothing to move. */
+    NO_GUEST
+  }
+
+  /**
    * @param skill true for a skill, false for a snack
    */
   record Purchase(String itemId, Money price, boolean skill) {}

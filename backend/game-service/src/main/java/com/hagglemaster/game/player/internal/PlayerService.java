@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 class PlayerService implements Players {
 
   private final PlayerRegistration registration;
+  private final GuestMerge guestMerge;
   private final PlayerRepository players;
   private final PlayerStatsRepository stats;
 
@@ -22,10 +23,12 @@ class PlayerService implements Players {
 
   PlayerService(
       PlayerRegistration registration,
+      GuestMerge guestMerge,
       PlayerRepository players,
       PlayerStatsRepository stats,
       Clock clock) {
     this.registration = registration;
+    this.guestMerge = guestMerge;
     this.players = players;
     this.stats = stats;
     this.clock = clock;
@@ -71,6 +74,11 @@ class PlayerService implements Players {
     }
     players.saveAndFlush(player);
     return profile(id);
+  }
+
+  @Override
+  public MergeOutcome mergeGuest(PlayerSubject guest, PlayerSubject user) {
+    return guestMerge.merge(guest, user);
   }
 
   @Override
