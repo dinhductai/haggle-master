@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { ApiError } from '../api/api';
 import { app } from '../app';
+import { animFrame } from '../art/anim';
 import { feetOrigin, frameIndex, type ArtManifest } from '../art/art';
 import { g, line, money, t } from '../i18n/i18n';
 import { eventNotes, type EventNote } from '../market/events';
@@ -24,7 +25,7 @@ const BUBBLE_HALF = 190; // half the widest callout or prompt, in board pixels
 /** Keeps a centred bubble inside the 1280px board. */
 const bubbleX = (x: number): string =>
   `${Math.min(1280 - BUBBLE_HALF, Math.max(BUBBLE_HALF, x))}px`;
-const WALK_FRAMES = ['walk0', 'walk1', 'walk2', 'walk3'];
+const SELLER_OFFSET = 450; // ms between neighbouring sellers' breaths
 
 type Modal =
   | { kind: 'choose'; stallId: string; items: string[] }
@@ -42,6 +43,7 @@ export class MarketScene extends Phaser.Scene {
   private floor = 'ground';
   private targetFloor = 'ground';
   private nearStall: string | undefined;
+  private sellers = new Map<string, Phaser.GameObjects.Sprite>();
   private modal: Modal = null;
   private toast: string | null = null;
   private listOpen = false;
@@ -87,7 +89,7 @@ export class MarketScene extends Phaser.Scene {
   private build(): void {
     const day = state.day!;
     const banned = new Set(day.stalls.filter((s) => s.banned).map((s) => s.stallId));
-    drawMarket(this, this.art, this.layout, banned);
+    this.sellers = drawMarket(this, this.art, this.layout, banned);
     drawDayEffects(this, this.layout, day, state.player?.skills.includes('SHARP_EYE') ?? false);
 
     const start = positionPoint(this.layout, day.position);
@@ -126,6 +128,7 @@ export class MarketScene extends Phaser.Scene {
   }
 
   override update(time: number, delta: number): void {
+    this.animateSellers(time);
     if (!this.walker || this.busy || this.modal) return;
     const seconds = delta / 1000;
     const { left, right, up, down, a, d, w, s, e } = this.keys;
@@ -173,8 +176,23 @@ export class MarketScene extends Phaser.Scene {
     return stallAt(this.layout, { floor: this.floor, x: this.walker.position.x })?.id;
   }
 
+  /** Sellers breathe; the one the kid stands at waves them in; a banned one keeps arms crossed. */
+  private animateSellers(time: number): void {
+    const day = state.day;
+    if (!day) return;
+    this.layout.stalls.forEach((stall, i) => {
+      const sprite = this.sellers.get(stall.id);
+      if (!sprite) return;
+      const sheetKey = `sellers/${stall.sellerId}`;
+      const banned = day.stalls.find((s) => s.stallId === stall.id)?.banned ?? false;
+      const pose = banned ? 'crossed' : stall.id === this.nearStall ? 'call' : 'idle';
+      const frame = animFrame(this.art.sheets[sheetKey]!, pose, time, i * SELLER_OFFSET);
+      sprite.setFrame(frameIndex(this.art, sheetKey, frame));
+    });
+  }
+
   private placeKid(time: number, moving = false): void {
-    const frame = moving ? WALK_FRAMES[Math.floor(time / 125) % WALK_FRAMES.length]! : 'idle';
+    const frame = animFrame(this.art.sheets.kid!, moving ? 'walk' : 'idle', time);
     this.kid
       .setFrame(frameIndex(this.art, 'kid', frame))
       .setPosition(Math.round(this.walker.position.x), Math.round(this.walker.position.y) + 1)
