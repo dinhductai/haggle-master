@@ -63,6 +63,9 @@ class BffGuestIT {
     registry.add(
         "bff.game-service-uri", () -> "http://127.0.0.1:" + GAME_SERVICE.getAddress().getPort());
     registry.add("bff.issuer", () -> ISSUER);
+    registry.add(
+        "spring.security.oauth2.client.provider.keycloak.issuer-uri",
+        BffGuestIT::fakeIdentityIssuer);
   }
 
   @AfterAll
@@ -216,6 +219,11 @@ class BffGuestIT {
     }
   }
 
+  /** Guests never meet Keycloak, but the BFF reads its OpenID configuration at startup. */
+  private static String fakeIdentityIssuer() {
+    return "http://127.0.0.1:" + GAME_SERVICE.getAddress().getPort() + "/realms/test";
+  }
+
   private static HttpServer fakeGameService() {
     try {
       HttpServer server =
@@ -232,6 +240,24 @@ class BffGuestIT {
                     Map.copyOf(exchange.getRequestHeaders()),
                     body));
             byte[] reply = "{\"ok\":true}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, reply.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+              out.write(reply);
+            }
+          });
+      server.createContext(
+          "/realms/test/.well-known/openid-configuration",
+          exchange -> {
+            String issuer = "http://127.0.0.1:" + server.getAddress().getPort() + "/realms/test";
+            byte[] reply =
+                ("{\"issuer\":\"%1$s\",\"authorization_endpoint\":\"%1$s/auth\","
+                        + "\"token_endpoint\":\"%1$s/token\",\"jwks_uri\":\"%1$s/certs\","
+                        + "\"response_types_supported\":[\"code\"],"
+                        + "\"subject_types_supported\":[\"public\"],"
+                        + "\"id_token_signing_alg_values_supported\":[\"RS256\"]}")
+                    .formatted(issuer)
+                    .getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.sendResponseHeaders(200, reply.length);
             try (OutputStream out = exchange.getResponseBody()) {

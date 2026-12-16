@@ -12,9 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class JwksController {
 
-  private final GuestTokens tokens;
+  private final BffTokens tokens;
 
-  JwksController(GuestTokens tokens) {
+  JwksController(BffTokens tokens) {
     this.tokens = tokens;
   }
 

@@ -20,6 +20,7 @@
     <properties>
         <java.version>21</java.version>
         <spring-cloud.version>2026.0.0</spring-cloud.version>
+        <testcontainers-keycloak.version>4.4.1</testcontainers-keycloak.version>
         <spotless.version>3.12.0</spotless.version>
         <google-java-format.version>1.36.1</google-java-format.version>
     </properties>
@@ -47,9 +48,10 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
         <dependency>
-            <!-- Signs the short-lived guest JWT and publishes its public key (ADR-20). -->
-            <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-oauth2-jose</artifactId>
+            <!-- Sign-in with Keycloak (Authorization Code + PKCE); brings the JOSE support that signs
+                 the BFF's own tokens and publishes their public key (ADR-20). -->
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
         </dependency>
         <dependency>
             <!-- Sessions live in Redis; the browser only holds the SESSION cookie. -->
@@ -76,9 +78,26 @@
             <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <!-- A real Keycloak for the sign-in tests. -->
+            <groupId>com.github.dasniko</groupId>
+            <artifactId>testcontainers-keycloak</artifactId>
+            <version>${testcontainers-keycloak.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+            <testResource>
+                <!-- The sign-in tests import the same realm file as the dev Keycloak. -->
+                <directory>../../infra/keycloak</directory>
+                <targetPath>keycloak</targetPath>
+            </testResource>
+        </testResources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
