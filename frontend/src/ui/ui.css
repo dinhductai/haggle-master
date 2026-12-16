@@ -510,6 +510,16 @@
   font-size: 28px;
 }
 
+/* Random events on a walk (F4-03): the neighbour's chat, the pickpocket on the stairs. */
+.market-event p {
+  font-size: 26px;
+  line-height: 1.35;
+}
+
+.market-event.pickpocket .title {
+  color: var(--red);
+}
+
 /* Courtroom (mockups 04-06). */
 .quiet {
   background: var(--paper-edge);
