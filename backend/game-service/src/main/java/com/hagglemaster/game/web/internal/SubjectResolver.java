@@ -5,8 +5,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
 
 /**
- * Finds the trusted subject of a request. M1 has only the dev header; M3 adds verification of the
- * JWT forwarded by the BFF. With no resolver every request is unauthenticated.
+ * Finds the trusted subject of a request: the verified JWT ({@link JwtSubjectResolver}) and, in
+ * profile dev-noauth only, the dev header. The first resolver that answers wins; with no answer the
+ * request is unauthenticated.
  */
 interface SubjectResolver {
 

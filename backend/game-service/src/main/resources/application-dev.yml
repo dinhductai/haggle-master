@@ -17,3 +17,15 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+
+# Token issuers (docs/02-architecture.md section 4). Keycloak runs from infra/docker-compose.dev.yml,
+# the BFF from backend/bff; both publish their keys, game-service only reads them.
+game:
+  security:
+    keycloak:
+      issuer: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/hagglemaster}
+      jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8180/realms/hagglemaster/protocol/openid-connect/certs}
+      client-id: bff
+    bff:
+      issuer: ${BFF_ISSUER:http://localhost:8090}
+      jwk-set-uri: ${BFF_JWK_SET_URI:http://localhost:8090/internal/jwks.json}

@@ -8,6 +8,8 @@ package com.hagglemaster.game.shared;
 public enum ErrorCode {
   VALIDATION_ERROR(400),
   UNAUTHENTICATED(401),
+  /** A trusted caller that may not use this endpoint, such as a player calling /internal. */
+  FORBIDDEN(403),
   INSUFFICIENT_CASH(402),
   INSUFFICIENT_PIGGY(402),
   DAY_NOT_FOUND(404),
