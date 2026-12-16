@@ -34,6 +34,20 @@
   pointer-events: auto;
 }
 
+/* Screens fade out and in with the canvas camera (src/ui/transition.ts, FADE_MS). */
+#ui {
+  transition: opacity 220ms ease;
+}
+
+#ui.fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#ui.fading > * {
+  pointer-events: none;
+}
+
 /* Labels drawn over the market must not catch clicks meant for the buttons under them: the lower
    stall signs sit right on top of the upper floor's "enter stall" button. */
 #ui > .stall-sign,

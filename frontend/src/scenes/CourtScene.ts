@@ -17,6 +17,7 @@ import { fitFontSize } from '../ui/fit';
 import { settingsButton } from '../ui/marketHud';
 import { showScreen } from '../ui/screen';
 import { settingsPanel } from '../ui/settingsPanel';
+import { goTo } from '../ui/transition';
 
 /** Dignity a session starts with (docs/03-domain-rules.md section 4). */
 const MAX_DIGNITY = 2;
@@ -284,7 +285,7 @@ export class CourtScene extends Phaser.Scene {
 
   private backToMarket(): void {
     state.session = null;
-    this.scene.start('MarketScene');
+    goTo(this, 'MarketScene');
   }
 
   private async leave(): Promise<void> {
@@ -308,7 +309,7 @@ export class CourtScene extends Phaser.Scene {
     try {
       state.result = await app.api.goHome(this.session.dayId);
       state.session = null;
-      this.scene.start('ResultScene');
+      goTo(this, 'ResultScene');
     } catch (error) {
       this.busy = false;
       this.toast = errorText(error);

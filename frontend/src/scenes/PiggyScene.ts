@@ -7,6 +7,7 @@ import { state } from '../state/store';
 import { el } from '../ui/dom';
 import { errorText } from '../ui/errors';
 import { showScreen } from '../ui/screen';
+import { goTo } from '../ui/transition';
 
 const PIGGY = '/assets/art/game/piggy.png';
 
@@ -73,7 +74,7 @@ export class PiggyScene extends Phaser.Scene {
         el('button', {
           className: 'plate',
           text: t('piggy.back'),
-          onClick: () => this.scene.start(this.from),
+          onClick: () => goTo(this, this.from),
         }),
         el('span', { className: 'title piggy-heading', text: t('piggy.title') }),
         el('span', { className: 'spacer' }),

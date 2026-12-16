@@ -3,6 +3,7 @@ import { LOCALES, setLocale, t } from '../i18n/i18n';
 import { browserLocale, saveLocale } from '../state/settings';
 import { el } from '../ui/dom';
 import { showScreen } from '../ui/screen';
+import { goTo } from '../ui/transition';
 
 /** Only on the very first visit: pick Vietnamese or English. */
 export class LanguageScene extends Phaser.Scene {
@@ -24,7 +25,7 @@ export class LanguageScene extends Phaser.Scene {
             onClick: () => {
               saveLocale(localStorage, locale);
               setLocale(locale);
-              this.scene.start('TitleScene');
+              goTo(this, 'TitleScene');
             },
           }),
         ),

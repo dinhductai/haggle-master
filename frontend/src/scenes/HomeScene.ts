@@ -5,6 +5,7 @@ import { state } from '../state/store';
 import { el } from '../ui/dom';
 import { hud } from '../ui/hud';
 import { showScreen } from '../ui/screen';
+import { goTo } from '../ui/transition';
 
 /** Mom hands over the money and the list (mockup 02); the day was started by the title screen. */
 export class HomeScene extends Phaser.Scene {
@@ -55,7 +56,7 @@ export class HomeScene extends Phaser.Scene {
             className: 'plate',
             text: t('home.go'),
             attrs: { autofocus: '' },
-            onClick: () => this.scene.start('MarketScene'),
+            onClick: () => goTo(this, 'MarketScene'),
           }),
         ]),
       ]),

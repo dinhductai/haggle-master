@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { ApiError } from '../api/api';
 import { app } from '../app';
 import { animFrame } from '../art/anim';
+import { footfall } from '../audio/music';
 import { feetOrigin, frameIndex, type ArtManifest } from '../art/art';
 import { g, line, money, t } from '../i18n/i18n';
 import { eventNotes, type EventNote } from '../market/events';
@@ -17,6 +18,7 @@ import { showScreen } from '../ui/screen';
 import { settingsPanel } from '../ui/settingsPanel';
 import { DEPTH, drawMarket } from './marketArt';
 import { drawDayEffects, drawTraffic } from './marketEffects';
+import { goTo } from '../ui/transition';
 
 const WALK_SPEED = 48; // game pixels per second, only for drawing
 const BOARD = 4; // interface board pixels per game pixel
@@ -43,6 +45,7 @@ export class MarketScene extends Phaser.Scene {
   private floor = 'ground';
   private targetFloor = 'ground';
   private nearStall: string | undefined;
+  private kidFrame = 'idle';
   private sellers = new Map<string, Phaser.GameObjects.Sprite>();
   private modal: Modal = null;
   private toast: string | null = null;
@@ -75,7 +78,7 @@ export class MarketScene extends Phaser.Scene {
     try {
       const day = await app.api.currentDay();
       if (!day || day.status !== 'SHOPPING') {
-        this.scene.start('TitleScene');
+        goTo(this, 'TitleScene');
         return;
       }
       state.day = day;
@@ -92,6 +95,8 @@ export class MarketScene extends Phaser.Scene {
     this.sellers = drawMarket(this, this.art, this.layout, banned);
     drawDayEffects(this, this.layout, day, state.player?.skills.includes('SHARP_EYE') ?? false);
     drawTraffic(this, this.art);
+    app.sfx.startAmbience(day.weather === 'RAINY');
+    this.events.once('shutdown', () => app.sfx.stopAmbience());
 
     const start = positionPoint(this.layout, day.position);
     this.floor = start.floor;
@@ -194,6 +199,8 @@ export class MarketScene extends Phaser.Scene {
 
   private placeKid(time: number, moving = false): void {
     const frame = animFrame(this.art.sheets.kid!, moving ? 'walk' : 'idle', time);
+    if (footfall(this.kidFrame, frame)) app.sfx.step();
+    this.kidFrame = frame;
     this.kid
       .setFrame(frameIndex(this.art, 'kid', frame))
       .setPosition(Math.round(this.walker.position.x), Math.round(this.walker.position.y) + 1)
@@ -264,7 +271,7 @@ export class MarketScene extends Phaser.Scene {
   /** Random events on the walk get a dialog each before the next screen (F4-03). */
   private afterWalk(notes: EventNote[], then: 'CourtScene' | 'ResultScene'): void {
     if (notes.length === 0) {
-      this.scene.start(then);
+      goTo(this, then);
       return;
     }
     this.busy = false;
@@ -294,7 +301,7 @@ export class MarketScene extends Phaser.Scene {
                 this.redraw();
               } else {
                 this.modal = null;
-                this.scene.start(then);
+                goTo(this, then);
               }
             },
           }),

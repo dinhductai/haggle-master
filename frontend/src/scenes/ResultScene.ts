@@ -8,6 +8,7 @@ import { state } from '../state/store';
 import { el } from '../ui/dom';
 import { errorText } from '../ui/errors';
 import { showScreen } from '../ui/screen';
+import { goTo } from '../ui/transition';
 
 const PIG_ICON = '/assets/art/game/piggy.png';
 
@@ -34,8 +35,14 @@ export class ResultScene extends Phaser.Scene {
     this.error = null;
     const praised = result.verdict === 'PRAISED';
     this.add.image(0, 0, praised ? 'house-success' : 'house-chase').setOrigin(0);
-    if (praised && result.savings > 0) app.sfx.coin();
-    else if (!praised) app.sfx.gavel();
+    // Coming home: a happy tune (and a coin for the piggy bank), or mom shouting and a sad one.
+    if (praised) {
+      app.sfx.jingle('win');
+      if (result.savings > 0) this.time.delayedCall(700, () => app.sfx.coin());
+    } else {
+      app.sfx.momShout();
+      app.sfx.jingle('lose', 0.8);
+    }
     this.redraw = showScreen(this, () => this.render());
   }
 
@@ -46,7 +53,7 @@ export class ResultScene extends Phaser.Scene {
     try {
       state.day = await app.api.startDay();
       state.result = null;
-      this.scene.start('HomeScene');
+      goTo(this, 'HomeScene');
     } catch (error) {
       this.busy = false;
       this.error = errorText(error);
@@ -74,7 +81,7 @@ export class ResultScene extends Phaser.Scene {
               className: 'plate',
               text: t('result.openPiggy'),
               attrs: disabled,
-              onClick: () => this.scene.start('PiggyScene', { from: 'ResultScene' }),
+              onClick: () => goTo(this, 'PiggyScene', { from: 'ResultScene' }),
             }),
           ]
         : []),
