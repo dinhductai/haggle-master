@@ -67,7 +67,7 @@ class ContentValidatorTest {
             "sellers.yaml: GRUMPY: askMarkup > thresholdFactor"),
         broken(
             "sellers.yaml",
-            "gossipChance: 0.10",
+            "gossipChance: 0.0 ",
             "gossipChance: 1.10",
             "sellers.yaml: globals.randomEvents: gossipChance in [0, 1]"),
         broken(
