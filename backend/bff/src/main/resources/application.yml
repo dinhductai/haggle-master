@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: bff
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6389}
+      password: ${REDIS_PASSWORD:}
+  session:
+    data:
+      redis:
+        namespace: hagglemaster:session
+
+server:
+  port: ${BFF_PORT:8090}
+  servlet:
+    session:
+      # A guest keeps their session for 30 days (docs/05-data-model.md section 2).
+      timeout: 30d
+      cookie:
+        name: SESSION
+        http-only: true
+        same-site: lax
+        secure: ${BFF_COOKIE_SECURE:true}
+        max-age: 30d
+
+bff:
+  issuer: ${BFF_ISSUER:http://localhost:8090}
+  game-service-uri: ${GAME_SERVICE_URI:http://localhost:8081}
+  guest-token-ttl: 5m
+
+# Actuator runs on its own port so it is never exposed through the public routes.
+management:
+  server:
+    port: ${BFF_MANAGEMENT_PORT:8091}
+  endpoints:
+    web:
+      exposure:
+        include: health
