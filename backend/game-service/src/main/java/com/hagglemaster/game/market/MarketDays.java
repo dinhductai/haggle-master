@@ -1,6 +1,7 @@
 package com.hagglemaster.game.market;
 
 import com.hagglemaster.game.shared.PlayerId;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -26,7 +27,17 @@ public interface MarketDays {
    * @param minutesToEntrance walk from where the player stands to the market entrance
    * @param wasShopping false when the day had already been finished before this call
    */
-  record Departure(DaySnapshot day, int minutesToEntrance, boolean wasShopping) {}
+  /**
+   * @param events what happened on the way out (only on the first call; empty when the day was
+   *     already finished)
+   */
+  record Departure(
+      DaySnapshot day, int minutesToEntrance, boolean wasShopping, List<MarketEvent> events) {
+
+    public Departure {
+      events = List.copyOf(events);
+    }
+  }
 
   /**
    * @param created false when the player already had a day in progress

@@ -16,12 +16,26 @@ public final class HomeJudge {
     this.outcomes = outcomes;
   }
 
+  /** A day without a pickpocket. */
+  public Judgement judge(
+      long daySeed, List<ListItem> items, Money budget, GameClock arrival, GameClock deadline) {
+    return judge(daySeed, items, budget, arrival, deadline, Money.ZERO);
+  }
+
   /**
    * @param items every item on mom's list, bought or not
    * @param arrival minute the player reaches home
+   * @param stolen cash the pickpocket took. Mom does not know about it: she only sees less change,
+   *     as if the shopping had cost more, so it comes out of the savings first and can make the day
+   *     count as overpaid.
    */
   public Judgement judge(
-      long daySeed, List<ListItem> items, Money budget, GameClock arrival, GameClock deadline) {
+      long daySeed,
+      List<ListItem> items,
+      Money budget,
+      GameClock arrival,
+      GameClock deadline,
+      Money stolen) {
     Money totalMarket = Money.ZERO;
     Money totalPaid = Money.ZERO;
     boolean missing = false;
@@ -46,7 +60,8 @@ public final class HomeJudge {
     if (missing) {
       reasons.add(Reason.MISSING_ITEM);
     }
-    if (totalPaid.isGreaterThan(totalMarket)) {
+    Money spent = totalPaid.plus(stolen); // what the missing cash looks like to mom
+    if (spent.isGreaterThan(totalMarket)) {
       reasons.add(Reason.OVERPAID);
     }
     Verdict verdict = reasons.isEmpty() ? Verdict.PRAISED : Verdict.PUNISHED;
@@ -54,8 +69,8 @@ public final class HomeJudge {
 
     List<String> pool = late ? outcomes.late() : praised ? outcomes.praised() : outcomes.punished();
     String outcome = SeededRandom.forPurpose(daySeed, "home:outcome").pick(pool);
-    Money savings = praised ? totalMarket.minus(totalPaid) : Money.ZERO;
-    Money changeToMom = budget.minus(praised ? totalMarket : totalPaid);
+    Money savings = praised ? totalMarket.minus(spent) : Money.ZERO;
+    Money changeToMom = budget.minus(praised ? totalMarket : spent);
     return new Judgement(
         verdict,
         reasons,

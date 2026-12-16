@@ -38,7 +38,9 @@ class HomeController {
       long savings,
       int arrival,
       boolean late,
-      long piggyBalance) {}
+      long piggyBalance,
+      long lostToPickpocket,
+      List<String> events) {}
 
   @PostMapping("/api/days/{dayId}/go-home")
   DayResultView goHome(CurrentPlayer player, @PathVariable UUID dayId) {
@@ -61,7 +63,9 @@ class HomeController {
         j.savings().vnd(),
         j.arrival().minutes(),
         j.late(),
-        result.piggyBalance().vnd());
+        result.piggyBalance().vnd(),
+        day.pickpocketLoss().vnd(),
+        result.events().stream().map(Enum::name).toList());
   }
 
   private static ItemResultView item(HomeJudge.ListItem item) {

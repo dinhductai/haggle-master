@@ -64,6 +64,12 @@ class DayEntity {
   @Column(nullable = false)
   private String position;
 
+  @Column(nullable = false)
+  private boolean gossiped;
+
+  @Column(name = "pickpocket_loss", nullable = false)
+  private long pickpocketLoss;
+
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private Status status;
@@ -157,6 +163,29 @@ class DayEntity {
     return position;
   }
 
+  boolean gossiped() {
+    return gossiped;
+  }
+
+  long pickpocketLoss() {
+    return pickpocketLoss;
+  }
+
+  void recordGossip() {
+    gossiped = true;
+  }
+
+  /** The pickpocket takes cash once a day, never more than is left. */
+  void recordPickpocket(long amount) {
+    if (pickpocketLoss > 0) {
+      throw new IllegalStateException("Already pickpocketed today");
+    }
+    if (amount <= 0 || cashSpent + amount > budget) {
+      throw new IllegalStateException("Pickpocket takes more than is left: " + amount);
+    }
+    pickpocketLoss = amount;
+  }
+
   Status status() {
     return status;
   }
@@ -185,7 +214,7 @@ class DayEntity {
         if (item.pricePaid() != null) {
           throw new IllegalStateException("Item already bought: " + itemId);
         }
-        if (cashSpent + price > budget) {
+        if (cashSpent + pickpocketLoss + price > budget) {
           throw new IllegalStateException("Purchase exceeds the budget");
         }
         shoppingItems.set(i, new ShoppingItem(itemId, stallId, price));

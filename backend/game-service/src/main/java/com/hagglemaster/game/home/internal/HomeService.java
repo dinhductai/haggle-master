@@ -61,7 +61,12 @@ class HomeService implements Home {
               .orElseThrow(() -> new IllegalStateException("Finished day has no result " + dayId))
               .toJudgement();
       return new DayResult(
-          day, items, judgement, momLine(day, judgement), players.profile(playerId).piggyBalance());
+          day,
+          items,
+          judgement,
+          momLine(day, judgement),
+          players.profile(playerId).piggyBalance(),
+          List.of());
     }
 
     int arrival =
@@ -71,7 +76,13 @@ class HomeService implements Home {
                 + content.layout().homeWalkMinutes(),
             GameClock.MINUTES_PER_DAY - 1);
     HomeJudge.Judgement judgement =
-        judge.judge(day.seed(), items, day.budget(), GameClock.ofMinutes(arrival), day.deadline());
+        judge.judge(
+            day.seed(),
+            items,
+            day.budget(),
+            GameClock.ofMinutes(arrival),
+            day.deadline(),
+            day.pickpocketLoss());
     results.saveAndFlush(new DayResultEntity(dayId, playerId.value(), judgement, clock.instant()));
     Money piggy =
         players.recordDay(
@@ -80,7 +91,7 @@ class HomeService implements Home {
                 judgement.verdict() == Verdict.PUNISHED,
                 judgement.savings(),
                 judgement.courtWins()));
-    return new DayResult(day, items, judgement, momLine(day, judgement), piggy);
+    return new DayResult(day, items, judgement, momLine(day, judgement), piggy, departure.events());
   }
 
   private static List<HomeJudge.ListItem> listItems(DaySnapshot day) {

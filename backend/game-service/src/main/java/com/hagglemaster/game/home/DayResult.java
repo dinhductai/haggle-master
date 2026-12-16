@@ -2,6 +2,7 @@ package com.hagglemaster.game.home;
 
 import com.hagglemaster.game.home.domain.HomeJudge;
 import com.hagglemaster.game.market.DaySnapshot;
+import com.hagglemaster.game.market.MarketEvent;
 import com.hagglemaster.game.shared.LineRef;
 import com.hagglemaster.game.shared.Money;
 import java.util.List;
@@ -16,9 +17,11 @@ public record DayResult(
     List<HomeJudge.ListItem> items,
     HomeJudge.Judgement judgement,
     LineRef momLine,
-    Money piggyBalance) {
+    Money piggyBalance,
+    List<MarketEvent> events) {
 
   public DayResult {
     items = List.copyOf(items);
+    events = List.copyOf(events);
   }
 }

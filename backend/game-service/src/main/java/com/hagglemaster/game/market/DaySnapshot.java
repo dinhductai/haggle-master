@@ -32,6 +32,8 @@ public record DaySnapshot(
     GameClock deadline,
     Money budget,
     Money cashSpent,
+    Money pickpocketLoss,
+    boolean gossiped,
     String position,
     List<ShoppingEntry> shoppingList,
     List<Stall> stalls) {
@@ -49,7 +51,7 @@ public record DaySnapshot(
   }
 
   public Money cashLeft() {
-    return budget.minus(cashSpent);
+    return budget.minus(cashSpent).minus(pickpocketLoss);
   }
 
   /**

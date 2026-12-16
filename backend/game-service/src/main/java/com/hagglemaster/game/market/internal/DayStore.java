@@ -5,7 +5,9 @@ import com.hagglemaster.game.content.MarketLayout;
 import com.hagglemaster.game.content.MarketLayout.FloorPoint;
 import com.hagglemaster.game.market.DaySnapshot;
 import com.hagglemaster.game.market.MarketDays;
+import com.hagglemaster.game.market.MarketEvent;
 import com.hagglemaster.game.market.domain.GeneratedDay;
+import com.hagglemaster.game.market.domain.RandomEvents;
 import com.hagglemaster.game.market.domain.Walking;
 import com.hagglemaster.game.shared.ErrorCode;
 import com.hagglemaster.game.shared.GameClock;
@@ -13,6 +15,7 @@ import com.hagglemaster.game.shared.GameException;
 import com.hagglemaster.game.shared.Money;
 import com.hagglemaster.game.shared.PlayerId;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -59,17 +62,50 @@ class DayStore {
             .filter(d -> d.playerId().equals(playerId.value()))
             .orElseThrow(() -> new GameException(ErrorCode.DAY_NOT_FOUND, "No such day " + dayId));
     boolean wasShopping = day.status() == DayEntity.Status.SHOPPING;
-    if (wasShopping) {
-      day.finish();
-      days.saveAndFlush(day);
-    }
     Walking walking = new Walking(content.layout());
     FloorPoint from =
         DaySnapshot.ENTRANCE.equals(day.position())
             ? walking.entrance()
             : Walking.standingPoint(content.stall(day.position()).orElseThrow());
+    List<MarketEvent> events = List.of();
+    if (wasShopping) {
+      events =
+          applyRandomEvents(
+              day,
+              new RandomEvents.Walk(
+                  DaySnapshot.ENTRANCE,
+                  GameClock.ofMinutes(day.clock()),
+                  false,
+                  Walking.changesFloor(from, walking.entrance())));
+      day.finish();
+      days.saveAndFlush(day);
+    }
     return new MarketDays.Departure(
-        snapshot(day), walking.minutes(from, walking.entrance()), wasShopping);
+        snapshot(day), walking.minutes(from, walking.entrance()), wasShopping, events);
+  }
+
+  /**
+   * Rolls the walk's events and applies them to the day: gossip costs minutes, a pickpocket cash.
+   */
+  List<MarketEvent> applyRandomEvents(DayEntity day, RandomEvents.Walk walk) {
+    RandomEvents.Outcome outcome =
+        new RandomEvents(content.globals().randomEvents())
+            .roll(
+                day.seed(),
+                walk,
+                new RandomEvents.Today(day.gossiped(), day.pickpocketLoss() > 0),
+                Money.of(day.budget() - day.cashSpent() - day.pickpocketLoss()));
+    List<MarketEvent> events = new ArrayList<>();
+    if (outcome.gossip()) {
+      day.recordGossip();
+      day.advanceClock(outcome.extraMinutes());
+      events.add(MarketEvent.GOSSIP);
+    }
+    if (outcome.pickpocket()) {
+      day.recordPickpocket(outcome.stolen().vnd());
+      events.add(MarketEvent.PICKPOCKET);
+    }
+    return events;
   }
 
   /** Flushes, so a concurrent day for the same player fails here on the unique index. */
@@ -154,6 +190,8 @@ class DayStore {
         GameClock.ofMinutes(day.deadline()),
         Money.of(day.budget()),
         Money.of(day.cashSpent()),
+        Money.of(day.pickpocketLoss()),
+        day.gossiped(),
         day.position(),
         list,
         stallViews);

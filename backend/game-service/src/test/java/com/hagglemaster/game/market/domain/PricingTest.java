@@ -3,6 +3,7 @@ package com.hagglemaster.game.market.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.hagglemaster.game.content.SellerCatalog;
 import com.hagglemaster.game.content.SellerCatalog.BannedPolicy;
 import com.hagglemaster.game.content.SellerCatalog.Globals;
 import com.hagglemaster.game.content.SellerCatalog.PersonalityParams;
@@ -14,7 +15,14 @@ import org.junit.jupiter.params.provider.CsvSource;
 class PricingTest {
 
   private static final Globals GLOBALS =
-      new Globals(0.85, 0.02, 2, 1.10, BannedPolicy.SWITCH_STALL, 1.25);
+      new Globals(
+          0.85,
+          0.02,
+          2,
+          1.10,
+          BannedPolicy.SWITCH_STALL,
+          1.25,
+          new SellerCatalog.RandomEventOdds(0.10, 10, 0.15, 20_000));
   private static final PersonalityParams BRASH =
       new PersonalityParams(1.12, 0.97, 0.7, 0.35, 0.02, 2);
 
