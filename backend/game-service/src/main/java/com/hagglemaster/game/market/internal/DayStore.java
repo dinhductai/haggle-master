@@ -154,6 +154,8 @@ class DayStore {
         GameClock.ofMinutes(day.deadline()),
         Money.of(day.budget()),
         Money.of(day.cashSpent()),
+        Money.of(day.pickpocketLoss()),
+        day.gossiped(),
         day.position(),
         list,
         stallViews);
