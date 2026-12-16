@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { ApiError } from '../api/api';
 import type { CourtActionResult, CourtSessionView, LineRef } from '../api/types';
 import { app } from '../app';
+import { animFrame } from '../art/anim';
 import { feetOrigin, frameIndex, type ArtManifest } from '../art/art';
 import { splitBeep } from '../court/beep';
 import { effectsFor, type CourtEffects } from '../court/effects';
@@ -28,6 +29,10 @@ const SCALE = 2; // the courtroom is drawn at 160x90 and shown twice as big
 const CAT_COLOURS = [0, 1, 2, 2, 3, 0]; // colour per balcony seat, as in the generated art
 
 type Mode = 'normal' | 'ridicule' | 'sold' | 'banned';
+type Pose = Pick<
+  CourtEffects,
+  'catsLaugh' | 'judgeSlam' | 'heartLost' | 'objection' | 'sellerPose'
+>;
 
 interface Note {
   key: MessageKey;
@@ -54,6 +59,7 @@ export class CourtScene extends Phaser.Scene {
   private judge!: Phaser.GameObjects.Sprite;
   private kid!: Phaser.GameObjects.Sprite;
   private seller!: Phaser.GameObjects.Sprite;
+  private current: Pose = calm();
 
   constructor() {
     super('CourtScene');
@@ -74,6 +80,7 @@ export class CourtScene extends Phaser.Scene {
       session.status === 'BANNED' ? 'banned' : session.status === 'BOUGHT' ? 'sold' : 'normal';
     this.offer = openingOffer(session.currentAsk);
     this.note = null;
+    this.current = calm();
     this.sellerLine = session.lastSellerLine;
     this.judgeLine = null;
     this.heartLost = false;
@@ -122,12 +129,18 @@ export class CourtScene extends Phaser.Scene {
     if (this.mode === 'banned') this.pose(effectsForBanned());
   }
 
-  private pose(
-    effects: Pick<
-      CourtEffects,
-      'catsLaugh' | 'judgeSlam' | 'heartLost' | 'objection' | 'sellerPose'
-    >,
-  ): void {
+  private pose(effects: Pose): void {
+    this.current = effects;
+    this.animate(this.time.now);
+  }
+
+  override update(time: number): void {
+    if (this.judge) this.animate(time);
+  }
+
+  /** The people in the room keep moving in their pose: breathing, shaking a finger, sobbing. */
+  private animate(time: number): void {
+    const effects = this.current;
     this.cats.forEach((cat, i) =>
       cat.setFrame(
         frameIndex(
@@ -137,11 +150,12 @@ export class CourtScene extends Phaser.Scene {
         ),
       ),
     );
-    this.judge.setFrame(frameIndex(this.art, 'judge', effects.judgeSlam ? 'angry' : 'idle'));
-    const kidFrame = effects.heartLost ? 'cry' : effects.objection ? 'point' : 'idle';
-    this.kid.setFrame(frameIndex(this.art, 'kid', kidFrame));
-    const sheet = `sellers/${this.session.sellerId}`;
-    this.seller.setFrame(frameIndex(this.art, sheet, effects.sellerPose));
+    const frame = (sheet: string, pose: string, offset: number): number =>
+      frameIndex(this.art, sheet, animFrame(this.art.sheets[sheet]!, pose, time, offset));
+    this.judge.setFrame(frame('judge', effects.judgeSlam ? 'angry' : 'idle', 0));
+    const kidPose = effects.heartLost ? 'cry' : effects.objection ? 'point' : 'idle';
+    this.kid.setFrame(frame('kid', kidPose, 600));
+    this.seller.setFrame(frame(`sellers/${this.session.sellerId}`, effects.sellerPose, 300));
   }
 
   private bindKeys(): void {
