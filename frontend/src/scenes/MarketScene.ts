@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { ApiError } from '../api/api';
 import { app } from '../app';
 import { feetOrigin, frameIndex, type ArtManifest } from '../art/art';
-import { g, line, t } from '../i18n/i18n';
+import { g, line, money, t } from '../i18n/i18n';
+import { eventNotes, type EventNote } from '../market/events';
 import { floorAtY, planPath, positionPoint, stairsEndAt, stallAt, toScreen } from '../market/path';
 import { deadlinePassed, enterChoices, tickerParts } from '../market/stalls';
 import { Walker } from '../market/walker';
@@ -29,6 +30,7 @@ type Modal =
   | { kind: 'choose'; stallId: string; items: string[] }
   | { kind: 'deadline' }
   | { kind: 'settings' }
+  | { kind: 'events'; notes: EventNote[]; then: 'CourtScene' | 'ResultScene' }
   | null;
 
 /** Walking the market, entering stalls and going home (docs/06-frontend.md, MarketScene). */
@@ -213,8 +215,9 @@ export class MarketScene extends Phaser.Scene {
     this.modal = null;
     this.redraw();
     try {
-      state.session = await app.api.enterStall(day.dayId, stallId, itemId);
-      this.scene.start('CourtScene');
+      const session = await app.api.enterStall(day.dayId, stallId, itemId);
+      state.session = session;
+      this.afterWalk(eventNotes(session.events, day.cashLeft, session.cashLeft), 'CourtScene');
     } catch (error) {
       this.busy = false;
       if (error instanceof ApiError && error.code === 'DEADLINE_PASSED')
@@ -229,13 +232,56 @@ export class MarketScene extends Phaser.Scene {
     this.busy = true;
     this.redraw();
     try {
-      state.result = await app.api.goHome(day.dayId);
-      this.scene.start('ResultScene');
+      const result = await app.api.goHome(day.dayId);
+      state.result = result;
+      this.afterWalk(eventNotes(result.events, result.lostToPickpocket, 0), 'ResultScene');
     } catch (error) {
       this.busy = false;
       this.toast = errorText(error);
       this.redraw();
     }
+  }
+
+  /** Random events on the walk get a dialog each before the next screen (F4-03). */
+  private afterWalk(notes: EventNote[], then: 'CourtScene' | 'ResultScene'): void {
+    if (notes.length === 0) {
+      this.scene.start(then);
+      return;
+    }
+    this.busy = false;
+    this.modal = { kind: 'events', notes, then };
+    this.redraw();
+  }
+
+  private eventModal(notes: EventNote[], then: 'CourtScene' | 'ResultScene'): HTMLElement {
+    const note = notes[0]!;
+    return el('div', { className: 'modal-backdrop' }, [
+      el(
+        'div',
+        {
+          className: `paper settings market-event ${note.event.toLowerCase()}`,
+          attrs: { role: 'alertdialog', 'aria-modal': 'true' },
+        },
+        [
+          el('h2', { className: 'title', text: t(note.title) }),
+          el('p', { text: t(note.text, { amount: money(note.amount) }) }),
+          el('button', {
+            className: 'plate',
+            text: t('event.continue'),
+            onClick: () => {
+              const rest = notes.slice(1);
+              if (rest.length > 0) {
+                this.modal = { kind: 'events', notes: rest, then };
+                this.redraw();
+              } else {
+                this.modal = null;
+                this.scene.start(then);
+              }
+            },
+          }),
+        ],
+      ),
+    ]);
   }
 
   private showToast(text: string): void {
@@ -345,6 +391,8 @@ export class MarketScene extends Phaser.Scene {
     if (this.modal?.kind === 'choose')
       elements.push(this.chooseModal(this.modal.stallId, this.modal.items));
     if (this.modal?.kind === 'deadline') elements.push(this.deadlineModal());
+    if (this.modal?.kind === 'events')
+      elements.push(this.eventModal(this.modal.notes, this.modal.then));
     if (this.modal?.kind === 'settings') {
       elements.push(
         settingsPanel(() => {

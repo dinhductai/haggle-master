@@ -34,6 +34,7 @@ function result(
       deadline: 1110,
       cashLeft: 200000,
       lastSellerLine: null,
+      events: [],
     },
   };
 }

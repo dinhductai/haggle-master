@@ -186,13 +186,21 @@ export class ResultScene extends Phaser.Scene {
   }
 
   private summary(result: DayResultView, praised: boolean): string {
-    if (praised) {
-      return result.savings > 0
-        ? t('result.praisedNote', {
-            change: money(result.changeToMom),
-            savings: money(result.savings),
+    const stolen =
+      result.lostToPickpocket > 0
+        ? t(praised ? 'result.pickpocketedPraised' : 'result.pickpocketed', {
+            amount: money(result.lostToPickpocket),
           })
-        : t('result.noSavings');
+        : null;
+    if (praised) {
+      const note =
+        result.savings > 0
+          ? t('result.praisedNote', {
+              change: money(result.changeToMom),
+              savings: money(result.savings),
+            })
+          : t('result.noSavings');
+      return stolen ? `${note} ${stolen}` : note;
     }
     const parts = punishmentParts(result);
     const sentences = [];
@@ -204,6 +212,7 @@ export class ResultScene extends Phaser.Scene {
       );
     }
     if (parts.late) sentences.push(t('result.late'));
+    if (stolen) sentences.push(stolen);
     return sentences.join(' ');
   }
 }

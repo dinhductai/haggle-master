@@ -43,6 +43,9 @@ export interface DayView {
   }[];
 }
 
+/** Random events on a walk through the market (docs/03-domain-rules.md section 5). */
+export type MarketEvent = 'GOSSIP' | 'PICKPOCKET';
+
 export interface CourtSessionView {
   sessionId: string;
   dayId: string;
@@ -57,6 +60,8 @@ export interface CourtSessionView {
   deadline: number;
   cashLeft: number;
   lastSellerLine: LineRef | null;
+  /** Only on the response that walked to the stall; empty otherwise. */
+  events: MarketEvent[];
 }
 
 export type Outcome =
@@ -94,6 +99,9 @@ export interface DayResultView {
   arrival: number;
   late: boolean;
   piggyBalance: number;
+  lostToPickpocket: number;
+  /** What happened on the way out of the market; empty when the day was already over. */
+  events: MarketEvent[];
 }
 
 export interface ShopOffer {
