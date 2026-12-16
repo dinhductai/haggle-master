@@ -20,6 +20,7 @@ public record SellerCatalog(
    * @param dignityPerSession dignity a player starts each court session with
    * @param reputationMarkup ask multiplier at other stalls after a ban for the same item
    * @param sweetTalkBonus threshold drop multiplier with the SWEET_TALK skill
+   * @param randomEvents odds and costs of the market's random events
    */
   public record Globals(
       double costFactor,
@@ -27,7 +28,20 @@ public record SellerCatalog(
       int dignityPerSession,
       double reputationMarkup,
       BannedPolicy bannedPolicy,
-      double sweetTalkBonus) {}
+      double sweetTalkBonus,
+      RandomEventOdds randomEvents) {}
+
+  /**
+   * Random events on the way through the market (docs/03-domain-rules.md section 5). Each happens
+   * at most once a day.
+   *
+   * @param gossipChance chance, per walk to a stall, that the neighbour stops the player
+   * @param gossipMinutes minutes the gossip costs
+   * @param pickpocketChance chance, per walk that takes the stairs, of being pickpocketed
+   * @param pickpocketAmount VND taken, or all the cash left when there is less
+   */
+  public record RandomEventOdds(
+      double gossipChance, int gossipMinutes, double pickpocketChance, long pickpocketAmount) {}
 
   /** What happens when the player runs out of dignity (open question 1). */
   public enum BannedPolicy {

@@ -95,6 +95,27 @@ public final class ContentValidator {
       require(g.reputationMarkup() >= 1, file, "globals", "reputationMarkup >= 1");
       require(g.sweetTalkBonus() >= 1, file, "globals", "sweetTalkBonus >= 1");
       require(g.bannedPolicy() != null, file, "globals", "missing bannedPolicy");
+      SellerCatalog.RandomEventOdds e = g.randomEvents();
+      if (e == null) {
+        problems.add(file + ": globals: missing randomEvents");
+      } else {
+        require(
+            e.gossipChance() >= 0 && e.gossipChance() <= 1,
+            file,
+            "globals.randomEvents",
+            "gossipChance in [0, 1]");
+        require(e.gossipMinutes() >= 0, file, "globals.randomEvents", "gossipMinutes >= 0");
+        require(
+            e.pickpocketChance() >= 0 && e.pickpocketChance() <= 1,
+            file,
+            "globals.randomEvents",
+            "pickpocketChance in [0, 1]");
+        require(
+            e.pickpocketAmount() >= 0 && e.pickpocketAmount() % 1000 == 0,
+            file,
+            "globals.randomEvents",
+            "pickpocketAmount a non-negative multiple of 1000");
+      }
     }
     Map<Personality, SellerCatalog.PersonalityParams> params = catalog.personalities();
     for (Personality personality : Personality.values()) {

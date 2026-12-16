@@ -67,6 +67,16 @@ class ContentValidatorTest {
             "sellers.yaml: GRUMPY: askMarkup > thresholdFactor"),
         broken(
             "sellers.yaml",
+            "gossipChance: 0.10",
+            "gossipChance: 1.10",
+            "sellers.yaml: globals.randomEvents: gossipChance in [0, 1]"),
+        broken(
+            "sellers.yaml",
+            "pickpocketAmount: 20000",
+            "pickpocketAmount: 20500",
+            "pickpocketAmount a non-negative multiple of 1000"),
+        broken(
+            "sellers.yaml",
             "flagChances: { CLOUDY_FISH_EYES: 0.4 }",
             "flagChances: { CLOUDY_FISH_EYES: 1.4 }",
             "co-hoa: flag chance of CLOUDY_FISH_EYES in [0, 1]"),

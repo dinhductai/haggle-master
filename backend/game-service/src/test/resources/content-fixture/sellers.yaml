@@ -6,6 +6,11 @@ globals:
   reputationMarkup: 1.10
   bannedPolicy: SWITCH_STALL
   sweetTalkBonus: 1.25
+  randomEvents:               # docs/03-domain-rules.md section 5
+    gossipChance: 0.10        # per walk to a stall
+    gossipMinutes: 10
+    pickpocketChance: 0.15    # per walk that takes the stairs
+    pickpocketAmount: 20000
 
 personalities:
   BRASH:
