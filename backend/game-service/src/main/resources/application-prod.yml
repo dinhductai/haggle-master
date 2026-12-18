@@ -1,0 +1,25 @@
+# Production, inside the Docker network of infra/docker-compose.yml.
+# A value without a default must come from the environment: if it is missing the app stops at
+# startup instead of running half-configured (for example with no token issuer).
+spring:
+  datasource:
+    url: jdbc:postgresql://${GAME_DB_HOST:postgres}:${GAME_DB_PORT:5432}/${GAME_DB_NAME:game}
+    username: ${GAME_DB_USER}
+    password: ${GAME_DB_PASSWORD}
+
+# One JSON object per line, read by `docker compose logs`.
+logging:
+  structured:
+    format:
+      console: ecs
+
+# Tokens carry the public issuers; their keys are fetched inside the Docker network.
+game:
+  security:
+    keycloak:
+      issuer: ${KEYCLOAK_ISSUER}
+      jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://keycloak:8080/realms/hagglemaster/protocol/openid-connect/certs}
+      client-id: bff
+    bff:
+      issuer: ${BFF_ISSUER}
+      jwk-set-uri: ${BFF_JWK_SET_URI:http://bff:8080/internal/jwks.json}

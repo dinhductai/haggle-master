@@ -1,0 +1,39 @@
+# Production behind Caddy, inside the Docker network of infra/docker-compose.yml.
+# A value without a default must come from the environment: if it is missing the app stops at
+# startup instead of running half-configured.
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-secret: ${BFF_CLIENT_SECRET}
+        provider:
+          keycloak:
+            # Public issuer, https://auth.<domain>/realms/hagglemaster.
+            issuer-uri: ${KEYCLOAK_ISSUER}
+
+server:
+  port: ${BFF_PORT:8080}
+  # Caddy terminates HTTPS; trust its X-Forwarded-* headers (private addresses only) so redirect
+  # URIs are built on https://game.<domain>.
+  forward-headers-strategy: native
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+# One JSON object per line, read by `docker compose logs`.
+logging:
+  structured:
+    format:
+      console: ecs
+
+bff:
+  issuer: ${BFF_ISSUER}
+  game-service-uri: ${GAME_SERVICE_URI:http://game-service:8081}
