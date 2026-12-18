@@ -125,6 +125,21 @@ class BffLoginIT {
   }
 
   @Test
+  void realmFileFallsBackToDevOriginsWhenNoneAreSet() {
+    // The container sets neither GAME_ORIGIN nor BFF_DIRECT_ORIGIN, so the import uses the
+    // defaults.
+    ClientRepresentation bff =
+        KEYCLOAK.getKeycloakAdminClient().realm(REALM).clients().findByClientId("bff").getFirst();
+    assertThat(bff.getRedirectUris())
+        .contains(
+            "http://localhost:5180/login/oauth2/code/keycloak",
+            "http://localhost:8090/login/oauth2/code/keycloak")
+        .noneMatch(uri -> uri.contains("${"));
+    assertThat(bff.getAttributes().get("post.logout.redirect.uris"))
+        .startsWith("http://localhost:5180/##http://localhost:8090/");
+  }
+
+  @Test
   void guestSignsInHasProgressMergedThenSignsOut() throws Exception {
     String userId = createUser("tai-" + suffix());
     String username =

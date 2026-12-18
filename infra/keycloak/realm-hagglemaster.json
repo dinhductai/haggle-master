@@ -36,13 +36,13 @@
       "frontchannelLogout": false,
       "consentRequired": false,
       "redirectUris": [
-        "http://localhost:5180/login/oauth2/code/keycloak",
-        "http://localhost:8090/login/oauth2/code/keycloak"
+        "${GAME_ORIGIN:http://localhost:5180}/login/oauth2/code/keycloak",
+        "${BFF_DIRECT_ORIGIN:http://localhost:8090}/login/oauth2/code/keycloak"
       ],
       "webOrigins": [],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:5180/##http://localhost:8090/"
+        "post.logout.redirect.uris": "${GAME_ORIGIN:http://localhost:5180}/##${BFF_DIRECT_ORIGIN:http://localhost:8090}/"
       }
     }
   ]
