@@ -1,0 +1,199 @@
+# Production stack for Haggle Master on one VPS (docs/07-infrastructure.md).
+# Usage (from the repo root, with infra/.env.prod filled in from infra/.env.prod.example):
+#   docker compose -f infra/docker-compose.yml --env-file infra/.env.prod up -d --wait
+# Only Caddy publishes ports. Images are pinned by tag and digest; the two app images are set in
+# the env file (GAME_IMAGE, BFF_IMAGE) so a deploy only changes their tags.
+name: hagglemaster-prod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set in the env file}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${FRONTEND_DIR:?set in the env file}:/srv/frontend:ro
+      # Only the content files the browser needs. The YAML rules (costs, thresholds) are never
+      # mounted here, so Caddy cannot serve them.
+      - ${CONTENT_DIR:?set in the env file}/locales:/srv/public/content/locales:ro
+      - ${CONTENT_DIR}/market-layout.json:/srv/public/content/market-layout.json:ro
+      - ${ART_DIR:?set in the env file}/game:/srv/public/assets/art/game:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      default:
+        # The BFF reaches Keycloak at its public address (the issuer must match); inside the
+        # network that name points straight at Caddy instead of going out to the Internet.
+        aliases:
+          - game.${DOMAIN}
+          - auth.${DOMAIN}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+    logging: *logging
+
+  bff:
+    image: ${BFF_IMAGE:?set in the env file}
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set in the env file}
+      BFF_CLIENT_SECRET: ${BFF_CLIENT_SECRET:?set in the env file}
+      KEYCLOAK_ISSUER: https://auth.${DOMAIN}/realms/hagglemaster
+      BFF_ISSUER: https://game.${DOMAIN}
+    depends_on:
+      redis:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      caddy:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8091/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+    logging: *logging
+
+  game-service:
+    image: ${GAME_IMAGE:?set in the env file}
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      GAME_DB_USER: ${GAME_DB_USER:?set in the env file}
+      GAME_DB_PASSWORD: ${GAME_DB_PASSWORD:?set in the env file}
+      KEYCLOAK_ISSUER: https://auth.${DOMAIN}/realms/hagglemaster
+      BFF_ISSUER: https://game.${DOMAIN}
+      GAME_CONTENT_DIR: /content
+    volumes:
+      - ${CONTENT_DIR}:/content:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8082/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1536m
+    logging: *logging
+
+  keycloak:
+    image: keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
+    restart: unless-stopped
+    command: ["start", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER:?set in the env file}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?set in the env file}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:?set in the env file}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set in the env file}
+      # Caddy terminates HTTPS. Pages and tokens use the public address; calls from inside the
+      # network (game-service fetching keys) are answered on the address they used.
+      KC_HOSTNAME: https://auth.${DOMAIN}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      # Read by the placeholders in the realm file (imported on the first start only).
+      BFF_CLIENT_SECRET: ${BFF_CLIENT_SECRET}
+      GAME_ORIGIN: https://game.${DOMAIN}
+      BFF_DIRECT_ORIGIN: https://game.${DOMAIN}
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl; probe the management port (9000) with bash.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"status": "UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1024m
+    logging: *logging
+
+  postgres:
+    image: postgres:18.7@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:?set in the env file}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set in the env file}
+      GAME_DB_USER: ${GAME_DB_USER}
+      GAME_DB_PASSWORD: ${GAME_DB_PASSWORD}
+      KEYCLOAK_DB_USER: ${KEYCLOAK_DB_USER}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          memory: 1024m
+    logging: *logging
+
+  redis:
+    image: redis:8.8.5@sha256:fa50141efeffa53830c4fa892dbc1569c1eab16810b1787b736daf7f65238440
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--maxmemory", "200mb"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+    logging: *logging
+
+volumes:
+  postgres-data:
+  redis-data:
+  caddy-data:
+  caddy-config:

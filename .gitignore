@@ -11,6 +11,10 @@ coverage/
 # Env & secrets
 .env
 infra/.env
+# Any other env file (infra/.env.prod holds production secrets); examples stay tracked.
+.env.*
+!.env.example
+!.env.*.example
 *.pem
 *.key
 # OS
