@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # One image recipe for both Spring Boot apps. Build from the backend folder:
 #   docker build --build-arg APP=game-service -t hagglemaster-game backend
 #   docker build --build-arg APP=bff -t hagglemaster-bff backend
