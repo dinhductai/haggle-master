@@ -99,3 +99,19 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  images:
+    name: image ${{ matrix.app }} (docker build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [game-service, bff]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Builds the production image to catch Dockerfile breakage early; nothing is pushed here.
+      # Tests run in the jobs above, so the image build skips them.
+      - name: Build
+        run: docker build --build-arg APP=${{ matrix.app }} -t hagglemaster-${{ matrix.app }}:ci backend
