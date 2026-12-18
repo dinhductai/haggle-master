@@ -22,6 +22,8 @@ springdoc:
 
 server:
   port: ${GAME_SERVICE_PORT:8081}
+  # Finish requests in flight when the container is stopped.
+  shutdown: graceful
 
 # Actuator runs on its own port so it is never exposed through the public API.
 management:

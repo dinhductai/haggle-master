@@ -27,6 +27,8 @@ spring:
 
 server:
   port: ${BFF_PORT:8090}
+  # Finish requests in flight when the container is stopped.
+  shutdown: graceful
   servlet:
     session:
       # A guest keeps their session for 30 days (docs/05-data-model.md section 2).
