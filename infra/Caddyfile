@@ -1,0 +1,50 @@
+# Haggle Master behind Caddy (docs/07-infrastructure.md section 3).
+# Certificates come from Let's Encrypt automatically; for DOMAIN=localhost Caddy uses its own
+# local CA instead (local test only).
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+game.{$DOMAIN} {
+	import security_headers
+	# Phaser loads every image as a blob and shows it through a blob: URL; its built-in textures
+	# are data: URLs.
+	header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; media-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-ancestors 'none'"
+	encode zstd gzip
+
+	# Server side, through the BFF only. /internal/** of either app is never routed.
+	@bff path /api/* /oauth2/* /login/* /logout
+	handle @bff {
+		reverse_proxy bff:8080
+	}
+
+	# Public content and art. Only these files are mounted, so anything else here is a 404.
+	@public path /content/* /assets/art/*
+	handle @public {
+		root * /srv/public
+		file_server
+	}
+
+	handle {
+		root * /srv/frontend
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+auth.{$DOMAIN} {
+	import security_headers
+	encode zstd gzip
+
+	# The admin console is reached through an SSH tunnel, never from the Internet.
+	@admin path /admin /admin/*
+	respond @admin 403
+
+	reverse_proxy keycloak:8080
+}
