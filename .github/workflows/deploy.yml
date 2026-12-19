@@ -1,0 +1,130 @@
+name: Deploy
+
+# Runs after CI passes on main (docs/07-infrastructure.md section 5).
+# 1. Builds both app images and pushes them to GitHub Container Registry, tagged with the commit SHA.
+# 2. When the repository variable DEPLOY_ENABLED is "true", ships the release to the VPS over SSH
+#    and checks the public health endpoint. Until the VPS exists the images are still published.
+#
+# Repository variables: DEPLOY_ENABLED, DOMAIN.
+# Repository secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY (private key of a deploy-only key pair),
+# VPS_KNOWN_HOSTS (output of `ssh-keyscan <host>`, checked once by hand).
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  images:
+    name: push image ${{ matrix.app }}
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - app: game-service
+            image: hagglemaster-game
+          - app: bff
+            image: hagglemaster-bff
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Build and push
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${{ github.event.workflow_run.head_sha }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build --build-arg APP=${{ matrix.app }} \
+            --label org.opencontainers.image.source=https://github.com/${{ github.repository }} \
+            -t "$IMAGE" backend
+          docker push "$IMAGE"
+
+  release:
+    name: build release archive
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      # infra/ without any env file, plus the built frontend. No secrets go in here.
+      - name: Pack
+        run: |
+          mkdir -p release/infra release/frontend
+          cp -r infra/docker-compose.yml infra/Caddyfile infra/keycloak infra/postgres infra/scripts release/infra/
+          cp -r frontend/dist/. release/frontend/
+          tar -czf release.tar.gz -C release infra frontend
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release.tar.gz
+          retention-days: 7
+
+  deploy:
+    name: deploy to VPS
+    needs: [images, release]
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+
+      - name: Ship and roll out
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          TARGET: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          TAG: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh_opts=(-i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o BatchMode=yes)
+          scp "${ssh_opts[@]}" release.tar.gz "$TARGET:/tmp/hagglemaster-release.tar.gz"
+          # The script is taken from the archive just shipped, so a release brings its own deploy.
+          ssh "${ssh_opts[@]}" "$TARGET" \
+            "set -e; d=\$(mktemp -d); tar -xzf /tmp/hagglemaster-release.tar.gz -C \$d infra/scripts/deploy.sh; \
+             bash \$d/infra/scripts/deploy.sh /tmp/hagglemaster-release.tar.gz $TAG; rm -rf \$d /tmp/hagglemaster-release.tar.gz"
+
+      - name: Health check
+        env:
+          DOMAIN: ${{ vars.DOMAIN }}
+        run: |
+          for i in $(seq 30); do
+            if curl -fsS "https://game.$DOMAIN/api/health"; then exit 0; fi
+            sleep 5
+          done
+          echo "https://game.$DOMAIN/api/health did not answer" >&2
+          exit 1
